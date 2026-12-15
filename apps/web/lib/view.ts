@@ -75,3 +75,44 @@ export interface SubmitResult {
   status: "success" | "failed" | "pending";
   detail: string | null;
 }
+
+/** A call waiting for a contract account's signature. Mirrors `PendingCall` in @lapse/core. */
+export interface PendingOwnerCall {
+  draft: string;
+  entries: { xdr: string; payload: string }[];
+  validUntilLedger: number;
+}
+
+/** POST /api/owner: one step of acting for a contract account. `payer` covers the fee. */
+export type OwnerRequest =
+  | { step: "airdrop"; payer: string }
+  | { step: "create"; payer: string; publicKey: string }
+  | { step: "fund"; payer: string; account: string }
+  | {
+      step: "prepare";
+      payer: string;
+      network: NetworkName;
+      owner: string;
+      action: "close" | "demo";
+      items?: { token: string; spender: string }[];
+    }
+  | {
+      step: "finish";
+      payer: string;
+      network: NetworkName;
+      owner: string;
+      pending: PendingOwnerCall;
+      signatures: string[];
+    };
+
+export type OwnerResponse =
+  | { ok: true }
+  | { xdr: string; accountId?: string }
+  | {
+      pending: PendingOwnerCall;
+      /** How many allowances this call closes or opens. */
+      count: number;
+      /** Allowances that did not fit and need another call. */
+      rest: { token: string; spender: string }[];
+      pairs?: { token: string; spender: string }[];
+    };

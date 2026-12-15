@@ -16,6 +16,9 @@ importers:
       '@lapse/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@noble/post-quantum':
+        specifier: 0.8.0
+        version: 0.8.0
       '@stellar/stellar-sdk':
         specifier: ^17.5.0
         version: 17.5.0
@@ -4132,7 +4135,7 @@ snapshots:
 
   '@scure/bip32@1.7.0':
     dependencies:
-      '@noble/curves': 1.9.1
+      '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
       '@scure/base': 1.2.6
 
