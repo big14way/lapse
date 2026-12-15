@@ -17,3 +17,6 @@ dist
 
 # Raw approve events saved by `lapse scan --events`; rebuilt from the network
 packages/core/data/*.jsonl
+
+# Vercel project link
+.vercel

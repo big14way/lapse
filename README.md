@@ -4,6 +4,8 @@ Lapse shows a Stellar account holder every app that can still spend their tokens
 
 When you use a Stellar DeFi app it often asks for an allowance: permission to spend one of your tokens. The permission stays open until its expiry ledger, often months away, and wallets do not list it. Lapse reads the open allowances of an account from the ledger and closes the ones you choose in one transaction.
 
+**Try it: [lapsehq.vercel.app](https://lapsehq.vercel.app)**. Paste any Mainnet or Testnet address to see its open allowances; no wallet is needed to look. On [Testnet](https://lapsehq.vercel.app/app?network=testnet) the page can open six demo allowances and close them with one signature, from a wallet or from a post-quantum account it creates for you.
+
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14 to 29, 2026).
 
 ## What is open on Mainnet today
@@ -29,7 +31,7 @@ This repository is being built during the hackathon. What exists today:
 | `contracts/demo-seed`: Testnet helper that opens allowances to close | Deployed on Testnet, with tests |
 | `packages/core`: finds an account's open allowances and builds the transactions that close them | Working on Testnet, with tests and a command-line tool |
 | `contracts/mldsa-account`: a contract account that authorizes with an ML-DSA-65 key | Code uploaded on Testnet, with tests. Not audited |
-| `apps/web`: the web app | Landing page and the app page work locally on Testnet and Mainnet: check an address, list what is open, close it from a wallet or from an ML-DSA account. Not deployed yet |
+| `apps/web`: the web app | Live at [lapsehq.vercel.app](https://lapsehq.vercel.app): check an address on Testnet or Mainnet, list what is open, close it from a wallet or from an ML-DSA account (Testnet) |
 | Mainnet census of open allowances | Done: [`CENSUS.md`](CENSUS.md), reproducible with `lapse census` |
 
 This table is updated as parts land.
