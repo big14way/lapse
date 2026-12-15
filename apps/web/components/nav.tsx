@@ -45,7 +45,7 @@ export function Nav() {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-4">
       <nav
-        className="pointer-events-auto mx-auto flex h-[72px] max-w-[1120px] items-center justify-between rounded-full pl-8 pr-6 backdrop-blur-[16px] transition-colors duration-500"
+        className="pointer-events-auto mx-auto flex h-[72px] max-w-[1120px] items-center justify-between rounded-full pl-5 pr-3 backdrop-blur-[16px] transition-colors sm:pl-8 sm:pr-6 duration-500"
         style={{
           background: dark ? "rgba(120,120,130,0.28)" : "rgba(255,255,255,0.72)",
           boxShadow: dark
@@ -83,7 +83,7 @@ export function Nav() {
         <div className="flex items-center gap-2">
           <Link
             href="/app?network=testnet"
-            className="btn btn-sm btn-ghost hidden sm:inline-flex"
+            className="btn btn-sm btn-ghost max-sm:!hidden"
             style={dark ? { background: "#0e0f1a", color: "#fff" } : { background: "#fff" }}
           >
             Testnet demo

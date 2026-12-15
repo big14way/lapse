@@ -317,7 +317,7 @@ export function Console() {
         </div>
 
         <form onSubmit={onSubmit} className="flex flex-col gap-2.5 sm:flex-row">
-          <label className="card-shadow flex h-[52px] flex-1 items-center gap-3 rounded-[14px] bg-white px-4">
+          <label className="card-shadow flex h-[52px] shrink-0 items-center gap-3 rounded-[14px] bg-white px-4 sm:flex-1">
             <Search size={18} className="shrink-0 text-violet" />
             <span className="sr-only">Stellar address</span>
             <input

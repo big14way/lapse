@@ -461,7 +461,7 @@ export function Action({
       <p className="text-[14px] leading-[1.5] text-white/70">
         {view.batchAvailable
           ? `Each is set to zero in the same transaction. Either all ${chosen === 1 ? "" : `${n(chosen)} `}close or none does.`
-          : "On Mainnet each allowance is closed by its own transaction for now. One signature for all of them works on Testnet."}
+          : "On Mainnet each allowance is closed by its own transaction. One signature for all of them works on Testnet, where the batch contract is deployed."}
       </p>
     </>
   );

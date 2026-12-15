@@ -33,7 +33,7 @@ const QUESTIONS = [
   },
   {
     q: "Does it work on Mainnet?",
-    a: "Reading works on Mainnet and Testnet. Closing with one signature uses the batch contract, which is deployed on Testnet. On Mainnet each allowance is closed with its own transaction for now.",
+    a: "Reading works on Mainnet and Testnet. Closing with one signature uses the batch contract, which is deployed on Testnet. On Mainnet Lapse deploys nothing: each allowance is closed with its own transaction, signed in your wallet.",
   },
 ];
 
