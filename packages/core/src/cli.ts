@@ -10,14 +10,14 @@ import { NETWORKS, type NetworkName } from "./networks.js";
 import { readBalances } from "./balances.js";
 import { summarize } from "./census.js";
 import { inspectAccount } from "./inspect.js";
-import { emptyRegistry, mergeEvents, registrySpenders, type Registry } from "./registry.js";
+import { emptyRegistry, mergeEvents, registrySpenders, registryTokens, type Registry } from "./registry.js";
 import { readSpender, type SpenderInfo } from "./spenders.js";
 import { openStats, renderCensus, surveySpenders } from "./report.js";
 import { readTokens } from "./tokens.js";
 import { verifyOpen } from "./verify.js";
 import { buildRevokeTransactions } from "./revoke.js";
 import { formatAmount, tokenLabel } from "./tokens.js";
-import type { ApproveEvent } from "./types.js";
+import type { ApproveEvent, TokenInfo } from "./types.js";
 
 const USAGE = `Usage:
   lapse allowances <address> [--network testnet|mainnet] [--registry <file>] [--json]
@@ -32,6 +32,10 @@ const USAGE = `Usage:
   lapse spenders [--network testnet|mainnet] [--registry <file>]
       Reads the interface of every spender in the registry and records
       which of them can have their code replaced.
+
+  lapse tokens [--network testnet|mainnet] [--registry <file>]
+      Reads the symbol and decimals of every token in the registry and saves
+      them, so later reads do not ask the network for them again.
 
   lapse census [--network testnet|mainnet] --events <file> [--registry <file>] [--out <file>]
       Summarizes the approvals saved by "scan --events", checks against
@@ -66,6 +70,13 @@ const plain = (_key: string, value: unknown): unknown =>
 function loadSpenders(path: string): Map<string, SpenderInfo> {
   if (!existsSync(path)) return new Map();
   const infos = JSON.parse(readFileSync(path, "utf8")) as SpenderInfo[];
+  return new Map(infos.map((info) => [info.id, info]));
+}
+
+/** Reads token details saved by "lapse tokens". */
+function loadTokens(path: string): Map<string, TokenInfo> {
+  if (!existsSync(path)) return new Map();
+  const infos = JSON.parse(readFileSync(path, "utf8")) as TokenInfo[];
   return new Map(infos.map((info) => [info.id, info]));
 }
 
@@ -105,12 +116,16 @@ async function main(): Promise<void> {
   const network = NETWORKS[values.network];
   const registryPath = values.registry ? resolve(values.registry) : defaultRegistryPath(network.name);
   const spendersPath = resolve(dataDir, `spenders.${network.name}.json`);
+  const tokensPath = resolve(dataDir, `tokens.${network.name}.json`);
   const server = new rpc.Server(network.rpcUrl);
 
   if (command === "allowances") {
     if (!address) throw new Error("allowances needs an address");
     const registry = loadRegistry(registryPath, network.name);
-    const report = await inspectAccount(server, network, address, registry, loadSpenders(spendersPath));
+    const report = await inspectAccount(server, network, address, registry, {
+      knownSpenders: loadSpenders(spendersPath),
+      knownTokens: loadTokens(tokensPath),
+    });
 
     if (values.json) {
       const findings = report.findings.map((finding) => ({
@@ -140,6 +155,19 @@ async function main(): Promise<void> {
       const upgrade = report.spenders.get(finding.spender)?.upgradeFunction;
       if (upgrade) console.log(`      this spender's code can be replaced (function "${upgrade}")`);
     }
+    return;
+  }
+
+  if (command === "tokens") {
+    const registry = loadRegistry(registryPath, network.name);
+    const infos = [...(await readTokens(server, network, registryTokens(registry))).values()];
+    infos.sort((a, b) => a.id.localeCompare(b.id));
+    mkdirSync(dirname(tokensPath), { recursive: true });
+    writeFileSync(tokensPath, `${JSON.stringify(infos, null, 2)}\n`);
+    const assets = infos.filter((info) => info.isStellarAsset).length;
+    console.log(
+      `${infos.length} tokens: ${assets} Stellar Asset Contracts, ${infos.length - assets} other: ${tokensPath}`,
+    );
     return;
   }
 

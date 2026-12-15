@@ -7,6 +7,7 @@ export * from "./find.js";
 export * from "./inspect.js";
 export * from "./keys.js";
 export * from "./networks.js";
+export * from "./pace.js";
 export * from "./registry.js";
 export * from "./report.js";
 export * from "./revoke.js";

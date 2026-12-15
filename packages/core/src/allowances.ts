@@ -1,6 +1,7 @@
 import { Address, nativeToScVal, rpc, scValToNative } from "@stellar/stellar-sdk";
 import { chunk, sacAllowanceKey } from "./keys.js";
 import { MAX_KEYS_PER_REQUEST, SECONDS_PER_LEDGER, type NetworkConfig } from "./networks.js";
+import { inParallel, withRetries } from "./pace.js";
 import { simulateRead } from "./simulate.js";
 import { I128_MAX, type Allowance, type Pair, type TokenInfo } from "./types.js";
 
@@ -37,10 +38,13 @@ export async function readAllowances(
   const allowances: Allowance[] = [];
   let latestLedger = 0;
 
-  for (const group of chunk(assetPairs, MAX_KEYS_PER_REQUEST)) {
+  // The groups do not depend on each other, so they are asked for at the same time.
+  const groups = await inParallel(chunk(assetPairs, MAX_KEYS_PER_REQUEST), 3, async (group) => {
     const keys = group.map((pair) => sacAllowanceKey(pair.token, owner, pair.spender));
     const pairByKey = new Map(keys.map((key, i) => [key.toXDR("base64"), group[i]!]));
-    const response = await server.getLedgerEntries(...keys);
+    return { pairByKey, response: await withRetries(3, () => server.getLedgerEntries(...keys)) };
+  });
+  for (const { pairByKey, response } of groups) {
     latestLedger = Math.max(latestLedger, response.latestLedger);
 
     for (const entry of response.entries) {
@@ -66,13 +70,11 @@ export async function readAllowances(
   if (otherPairs.length > 0) {
     latestLedger ||= (await server.getLatestLedger()).sequence;
     const ownerArg = Address.fromString(owner).toScVal();
-    const amounts = await Promise.all(
-      otherPairs.map((pair) =>
-        simulateRead(server, network, pair.token, "allowance", [
-          ownerArg,
-          nativeToScVal(pair.spender, { type: "address" }),
-        ]),
-      ),
+    const amounts = await inParallel(otherPairs, 4, (pair) =>
+      simulateRead(server, network, pair.token, "allowance", [
+        ownerArg,
+        nativeToScVal(pair.spender, { type: "address" }),
+      ]),
     );
     otherPairs.forEach((pair, i) => {
       const result = amounts[i];

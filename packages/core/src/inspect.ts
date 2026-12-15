@@ -1,10 +1,10 @@
 import { rpc } from "@stellar/stellar-sdk";
 import { balanceOf, readBalances } from "./balances.js";
-import { findAllowances } from "./find.js";
+import { findAllowances, recheckAllowances } from "./find.js";
 import type { NetworkConfig } from "./networks.js";
 import type { Registry } from "./registry.js";
 import { readSpender, type SpenderInfo } from "./spenders.js";
-import type { Allowance, TokenInfo } from "./types.js";
+import type { Allowance, Pair, TokenInfo } from "./types.js";
 
 /** An open allowance with what is needed to judge it. */
 export interface Finding extends Allowance {
@@ -45,21 +45,31 @@ export function byExposure(
     (b.liveUntilLedger ?? 0) - (a.liveUntilLedger ?? 0);
 }
 
+export interface InspectOptions {
+  /** Spenders read before, which saves downloading their code again. */
+  knownSpenders?: ReadonlyMap<string, SpenderInfo>;
+  /** Token details read before, which saves asking each token for them again. */
+  knownTokens?: ReadonlyMap<string, TokenInfo>;
+  /** Search for nothing: read just these pairs again. */
+  only?: readonly Pair[];
+}
+
 /**
  * Finds an account's open allowances and reads, for each, the balance behind
- * it and what kind of spender holds it.
- *
- * `knownSpenders` saves downloading a spender's code when it has been read
- * before; anything missing from it is read from the network.
+ * it and what kind of spender holds it. Anything not handed in through
+ * `options` is read from the network.
  */
 export async function inspectAccount(
   server: rpc.Server,
   network: NetworkConfig,
   owner: string,
   registry: Registry,
-  knownSpenders: ReadonlyMap<string, SpenderInfo> = new Map(),
+  options: InspectOptions = {},
 ): Promise<Inspection> {
-  const found = await findAllowances(server, network, owner, registry);
+  const knownSpenders = options.knownSpenders ?? new Map<string, SpenderInfo>();
+  const found = options.only
+    ? await recheckAllowances(server, network, owner, options.only, options.knownTokens)
+    : await findAllowances(server, network, owner, registry, options.knownTokens);
   const balances = await readBalances(
     server,
     found.allowances.map((allowance) => ({ address: owner, token: allowance.token })),

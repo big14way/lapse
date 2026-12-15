@@ -1,0 +1,170 @@
+[
+  {
+    "id": "CA5HX3D47PQZWC2E7VWXCKH4534P2NOJEOIXAWU47MI4QV2FQUYY3FLC",
+    "isStellarAsset": false,
+    "symbol": "CPAL",
+    "name": "Comet Pool Token",
+    "decimals": 7
+  },
+  {
+    "id": "CAA56M3OKR2IHHJB4ZAUPAJDYOGFXSVYN6NFJGN7PJN4NUMRKSDFABYI",
+    "isStellarAsset": true,
+    "symbol": "EURQ",
+    "name": "EURQ:GCA6KZBWPBOEF6M2MZBTXRMKLMWRZOUCL2JFSIDT3WTDBOFIVDC4C4CE",
+    "decimals": 7
+  },
+  {
+    "id": "CAC743NYRBMS76L2DCPAXZTOEF6EJPKPVEC5OX2SXY7HOWNXISSLUE2C",
+    "isStellarAsset": true,
+    "symbol": "USDM1",
+    "name": "USDM1:GDM5QWWXCMDTQMZAKMYTCI52LA7FWBHAZMU5NJLMIFHDJISJRP2ZWPKC",
+    "decimals": 7
+  },
+  {
+    "id": "CAHEJBIIOSBMQ63EHITPRM65FCHRRZFEWQ4YAAZ3OJQT2MPHGPGV5RZY",
+    "isStellarAsset": true,
+    "symbol": "AUSD",
+    "name": "AUSD:GDDRSYGQ7DKUMKPB2IYFEWY7ZU6KNDHDN7W6ANWB2BH5GBD6GNG6W5XE",
+    "decimals": 7
+  },
+  {
+    "id": "CANMJVWGNYNV3O6H6VKXGRGKCOIIVFE7DR7JNL7UG7M7UOCNBNINZWET",
+    "isStellarAsset": true,
+    "symbol": "USDMX",
+    "name": "USDMX:GDM5QWWXCMDTQMZAKMYTCI52LA7FWBHAZMU5NJLMIFHDJISJRP2ZWPKC",
+    "decimals": 7
+  },
+  {
+    "id": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+    "isStellarAsset": true,
+    "symbol": "native",
+    "name": "native",
+    "decimals": 7
+  },
+  {
+    "id": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+    "isStellarAsset": false,
+    "symbol": "CPAL",
+    "name": "Comet Pool Token",
+    "decimals": 7
+  },
+  {
+    "id": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+    "isStellarAsset": true,
+    "symbol": "AQUA",
+    "name": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+    "decimals": 7
+  },
+  {
+    "id": "CBDLWVH4GAW22DEM547YB7GYUIKOOY7KCYB5UNKNYMBXT2CKTB3QL4P5",
+    "isStellarAsset": true,
+    "symbol": "AUSD1",
+    "name": "AUSD1:GD22DSWVHBI4HZQHTHUUYRVTNQTQFMJLFJ2N35R57Q2PK52ZWRNQ2Z3H",
+    "decimals": 7
+  },
+  {
+    "id": "CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN",
+    "isStellarAsset": false,
+    "symbol": "SolvBTC",
+    "name": "Solv BTC",
+    "decimals": 8
+  },
+  {
+    "id": "CBLLEW7HD2RWATVSMLAGWM4G3WCHSHDJ25ALP4DI6LULV5TU35N2CIZA",
+    "isStellarAsset": true,
+    "symbol": "XRF",
+    "name": "XRF:GCHI6I3X62ND5XUMWINNNKXS2HPYZWKFQBZZYBSMHJ4MIP2XJXSZTXRF",
+    "decimals": 7
+  },
+  {
+    "id": "CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF",
+    "isStellarAsset": true,
+    "symbol": "USDT0",
+    "name": "USDT0:GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q",
+    "decimals": 7
+  },
+  {
+    "id": "CCBNWP5L7ZSXA3DBWCMFAVKFVRW3ZHWO7B5J557W42O64DDZNPJP7VDS",
+    "isStellarAsset": true,
+    "symbol": "BLNT",
+    "name": "BLNT:GAP2ACGH3O6TRFAERGM4USJ6XWU3U2BFIK224JPV6NI3CUNEEEGTBTFB",
+    "decimals": 7
+  },
+  {
+    "id": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
+    "isStellarAsset": true,
+    "symbol": "PYUSD",
+    "name": "PYUSD:GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5",
+    "decimals": 7
+  },
+  {
+    "id": "CCJVS6IVXAAXWCMFVK6QLWHZHR4RTVRSEZRQ53GOAEDN3VY2BLPVY72J",
+    "isStellarAsset": true,
+    "symbol": "SCOP",
+    "name": "SCOP:GC6OYQJIZF3HFXCYPFCBXYXNGIBQ4TNSFUBUXQJOZWIP6F3YZK4QH3VQ",
+    "decimals": 7
+  },
+  {
+    "id": "CCO3242SDS3TV6T27VXBX65FYEI2A4JJTFVOXPZ6LJQANFFNV3NSD575",
+    "isStellarAsset": true,
+    "symbol": "USDCALLCCTP",
+    "name": "USDCALLCCTP:GB3UMCNEOACBUEQVDASNHXR54QWPHC2YYRR2FT2RII23QUTTUNVXACIN",
+    "decimals": 7
+  },
+  {
+    "id": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+    "isStellarAsset": true,
+    "symbol": "USDC",
+    "name": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+    "decimals": 7
+  },
+  {
+    "id": "CCWN3BSKBVHGP7VSMJM6D3FCFPAFSQGSJX5H3ILSYDHVV5H7ORRPMUGZ",
+    "isStellarAsset": true,
+    "symbol": "AMA1",
+    "name": "AMA1:GBJQSD33EU34GQUXS7NWXD3YT3AD6H2V5AE5JI6VYZV2PZMHX6NEZDJO",
+    "decimals": 7
+  },
+  {
+    "id": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
+    "isStellarAsset": true,
+    "symbol": "BLND",
+    "name": "BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+    "decimals": 7
+  },
+  {
+    "id": "CDCH3BWALDMCFHYFUB6ILXFAJNQIM3HBH2YBS3QEXMKPMNDYJWODGCHK",
+    "isStellarAsset": true,
+    "symbol": "USDM0",
+    "name": "USDM0:GDM5QWWXCMDTQMZAKMYTCI52LA7FWBHAZMU5NJLMIFHDJISJRP2ZWPKC",
+    "decimals": 7
+  },
+  {
+    "id": "CDQMIKIHKA5UY3FQJ2UDTLNX3GOPD3GPNZWSPTOBVOHEUMQJQXOPC7Y3",
+    "isStellarAsset": false,
+    "symbol": "CPAL",
+    "name": "Comet Pool Token",
+    "decimals": 7
+  },
+  {
+    "id": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+    "isStellarAsset": true,
+    "symbol": "EURC",
+    "name": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+    "decimals": 7
+  },
+  {
+    "id": "CDU7VBRKH5EZMALYZREIBN7Z75PX72KK2YGI2BVNYCKGVPX2TWH3XKAK",
+    "isStellarAsset": true,
+    "symbol": "XUSDT",
+    "name": "XUSDT:GAOJFTFC3UXJYKQSD5QTUD6XHAZ737VUQUILPPQ63O6WDX2MQCORPNZV",
+    "decimals": 7
+  },
+  {
+    "id": "CDZHPQ5TLEXXLMQGW4ZHVT7IAQBEN5ZP3ACTS4X6JSK4PZP4IOGHAQ6K",
+    "isStellarAsset": false,
+    "symbol": "EURAUstg",
+    "name": "EURAUstg",
+    "decimals": 6
+  }
+]

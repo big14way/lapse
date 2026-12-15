@@ -1,4 +1,5 @@
 import { Address, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { inParallel, withRetries } from "./pace.js";
 import type { ApproveEvent } from "./types.js";
 
 /** The first topic of every SEP-41 `approve` event, as the RPC filter expects it. */
@@ -6,6 +7,9 @@ const APPROVE_TOPIC = xdr.ScVal.scvSymbol("approve").toXDR("base64");
 
 /** The most events one `getEvents` request returns. */
 const PAGE_SIZE = 1000;
+
+/** How many parts of a range are read at the same time. */
+const PARTS_AT_ONCE = 4;
 
 export interface ScanOptions {
   /** First ledger to read. Must be inside the RPC's retention window. */
@@ -79,18 +83,6 @@ export function cursorLedger(cursor: string): number {
   return Number(BigInt(toid) >> 32n);
 }
 
-/** Runs a request, trying again with a growing pause when the connection fails. */
-async function withRetries<T>(attempts: number, request: () => Promise<T>): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await request();
-    } catch (error) {
-      if (attempt >= attempts) throw error;
-      await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
-    }
-  }
-}
-
 /**
  * Reads every `approve` event in a ledger range, oldest first.
  *
@@ -137,4 +129,38 @@ export async function* scanApproveEvents(
     cursor = page.cursor;
   }
   throw new Error(`event scan did not finish within ${maxRequests} requests`);
+}
+
+/**
+ * Reads the `approve` events of a ledger range into a list, oldest first,
+ * with the range cut into `segments` equal parts that are read at the same
+ * time, four of them at once.
+ *
+ * One request covers a bounded number of ledgers, so a week of history takes
+ * a dozen requests one after another. Reading the parts side by side gives the
+ * same events in a fraction of the time. Each ledger belongs to exactly one
+ * part, so no event is returned twice.
+ */
+export async function collectApproveEvents(
+  server: rpc.Server,
+  options: Omit<ScanOptions, "onProgress"> & { endLedger: number },
+  segments = 8,
+): Promise<ApproveEvent[]> {
+  const total = options.endLedger - options.startLedger + 1;
+  if (total <= 0) return [];
+  const parts = Math.max(1, Math.min(Math.floor(segments), total));
+  const size = Math.ceil(total / parts);
+
+  const ranges: { startLedger: number; endLedger: number }[] = [];
+  for (let start = options.startLedger; start <= options.endLedger; start += size) {
+    ranges.push({ startLedger: start, endLedger: Math.min(start + size - 1, options.endLedger) });
+  }
+  const found = await inParallel(ranges, PARTS_AT_ONCE, async (range) => {
+    const events: ApproveEvent[] = [];
+    for await (const event of scanApproveEvents(server, { ...options, ...range })) {
+      events.push(event);
+    }
+    return events;
+  });
+  return found.flat();
 }

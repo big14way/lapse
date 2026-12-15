@@ -1,6 +1,7 @@
 import { rpc, scValToNative } from "@stellar/stellar-sdk";
 import { chunk, instanceKey } from "./keys.js";
 import { MAX_KEYS_PER_REQUEST, type NetworkConfig } from "./networks.js";
+import { inParallel } from "./pace.js";
 import { simulateRead } from "./simulate.js";
 import type { TokenInfo } from "./types.js";
 
@@ -14,14 +15,23 @@ const count = (value: unknown): number | null => (typeof value === "number" ? va
  * `METADATA`, and so do tokens built on the SDK's token helpers, so one ledger
  * read per token answers everything. A token that stores it elsewhere is asked
  * through its `symbol`, `name` and `decimals` functions.
+ *
+ * Tokens found in `known` are taken from there and not read again.
  */
 export async function readTokens(
   server: rpc.Server,
   network: NetworkConfig,
   tokenIds: readonly string[],
+  known: ReadonlyMap<string, TokenInfo> = new Map(),
 ): Promise<Map<string, TokenInfo>> {
-  const ids = [...new Set(tokenIds)];
   const tokens = new Map<string, TokenInfo>();
+  const ids: string[] = [];
+  for (const id of new Set(tokenIds)) {
+    const info = known.get(id);
+    if (info) tokens.set(id, info);
+    else ids.push(id);
+  }
+  const fresh: TokenInfo[] = [];
 
   for (const group of chunk(ids, MAX_KEYS_PER_REQUEST)) {
     const keys = group.map(instanceKey);
@@ -50,18 +60,20 @@ export async function readTokens(
         info.decimals = count(metadata.decimal);
       }
       tokens.set(id, info);
+      fresh.push(info);
     }
   }
 
-  for (const info of tokens.values()) {
-    if (info.symbol !== null && info.decimals !== null) continue;
+  // Tokens that keep their details behind functions are asked all at once.
+  const incomplete = fresh.filter((info) => info.symbol === null || info.decimals === null);
+  await inParallel(incomplete, 2, async (info) => {
     const [symbol, name, decimals] = await Promise.all(
       ["symbol", "name", "decimals"].map((method) => simulateRead(server, network, info.id, method)),
     );
     info.symbol ??= symbol ? text(scValToNative(symbol)) : null;
     info.name ??= name ? text(scValToNative(name)) : null;
     info.decimals ??= decimals ? count(scValToNative(decimals)) : null;
-  }
+  });
 
   return tokens;
 }

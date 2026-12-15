@@ -1,6 +1,6 @@
 import { rpc } from "@stellar/stellar-sdk";
 import { readAllowances, type AllowanceReport } from "./allowances.js";
-import { scanApproveEvents } from "./events.js";
+import { collectApproveEvents } from "./events.js";
 import type { NetworkConfig } from "./networks.js";
 import { candidatePairs, registryTokens, type Registry } from "./registry.js";
 import { readTokens } from "./tokens.js";
@@ -29,21 +29,31 @@ export async function findAllowances(
   network: NetworkConfig,
   owner: string,
   registry: Registry,
+  knownTokens: ReadonlyMap<string, TokenInfo> = new Map(),
 ): Promise<FindResult> {
-  const health = await server.getHealth();
-  const recentApprovals: ApproveEvent[] = [];
-  for await (const event of scanApproveEvents(server, {
-    // A few ledgers of margin: the oldest ledger can fall out of the window mid-request.
-    startLedger: health.oldestLedger + 20,
-    owner,
-  })) {
-    recentApprovals.push(event);
-  }
-  recentApprovals.reverse();
+  // The registry's tokens are known up front, so their details are read while
+  // the account's recent approvals are being looked up.
+  const registryTokenIds = registryTokens(registry);
+  const [{ health, recentApprovals }, tokens] = await Promise.all([
+    (async () => {
+      const health = await server.getHealth();
+      const recentApprovals = await collectApproveEvents(server, {
+        // A few ledgers of margin: the oldest ledger can fall out of the window mid-request.
+        startLedger: health.oldestLedger + 20,
+        endLedger: health.latestLedger,
+        owner,
+      });
+      recentApprovals.reverse();
+      return { health, recentApprovals };
+    })(),
+    readTokens(server, network, registryTokenIds, knownTokens),
+  ]);
 
   const recentPairs: Pair[] = recentApprovals.map(({ token, spender }) => ({ token, spender }));
-  const tokenIds = [...new Set([...registryTokens(registry), ...recentPairs.map((p) => p.token)])];
-  const tokens = await readTokens(server, network, tokenIds);
+  const newTokenIds = [...new Set(recentPairs.map((pair) => pair.token))].filter((id) => !tokens.has(id));
+  if (newTokenIds.length > 0) {
+    for (const [id, info] of await readTokens(server, network, newTokenIds, knownTokens)) tokens.set(id, info);
+  }
   const pairs = candidatePairs(
     registry,
     (token) => tokens.get(token)?.isStellarAsset === true,
@@ -58,4 +68,27 @@ export async function findAllowances(
     tokens,
     recentApprovals,
   };
+}
+
+/**
+ * Reads the given pairs only: which of them are open allowances of `owner`
+ * right now. This is the quick check after closing or opening allowances,
+ * when the pairs are already known and nothing else needs to be looked for.
+ */
+export async function recheckAllowances(
+  server: rpc.Server,
+  network: NetworkConfig,
+  owner: string,
+  pairs: readonly Pair[],
+  knownTokens: ReadonlyMap<string, TokenInfo> = new Map(),
+): Promise<FindResult> {
+  const tokens = await readTokens(
+    server,
+    network,
+    pairs.map((pair) => pair.token),
+    knownTokens,
+  );
+  const report = await readAllowances(server, network, owner, pairs, tokens);
+  const latestLedger = report.latestLedger || (await server.getLatestLedger()).sequence;
+  return { ...report, latestLedger, tokens, recentApprovals: [] };
 }

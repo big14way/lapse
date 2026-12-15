@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   candidatePairs,
   chunk,
+  collectApproveEvents,
   cursorLedger,
   decodeApproveEvent,
   emptyRegistry,
   formatAmount,
   I128_MAX,
+  inParallel,
   instanceKey,
   itemToScVal,
   mergeEvents,
@@ -18,6 +20,7 @@ import {
   sacAllowanceKey,
   tokenLabel,
   uniquePairs,
+  withRetries,
   type ApproveEvent,
   type Pair,
 } from "../src/index.js";
@@ -151,6 +154,81 @@ describe("approve events", () => {
     expect(cursorLedger(`${(BigInt(6265706) << 32n).toString().padStart(19, "0")}-0000000001`)).toBe(6265706);
     expect(cursorLedger(`${BigInt(123) << 32n}-0000000000`)).toBe(123);
     expect(() => cursorLedger("not-a-cursor")).toThrow();
+  });
+});
+
+/**
+ * A stand-in for the RPC's event endpoint: one approval in each of the given
+ * ledgers, and at most `ledgersPerRequest` ledgers looked at per request, the
+ * way the real one bounds a request.
+ */
+function fakeEventServer(ledgers: number[], latestLedger: number, ledgersPerRequest: number) {
+  const cursorAt = (ledger: number) => `${(BigInt(ledger) << 32n).toString().padStart(19, "0")}-0000000000`;
+  const requests: number[] = [];
+  const server = {
+    getEvents: async (request: { startLedger?: number; cursor?: string }) => {
+      const from = request.cursor ? cursorLedger(request.cursor) + 1 : request.startLedger!;
+      requests.push(from);
+      const to = Math.min(from + ledgersPerRequest - 1, latestLedger);
+      return {
+        latestLedger,
+        cursor: cursorAt(to),
+        events: ledgers
+          .filter((ledger) => ledger >= from && ledger <= to)
+          .map((ledger) => rawApprove({ id: cursorAt(ledger), ledger })),
+      };
+    },
+  } as unknown as rpc.Server;
+  return { server, requests };
+}
+
+describe("reading a range in parts", () => {
+  const ledgers = [1000, 1001, 1499, 1500, 2750, 3999, 4000, 4005];
+
+  it("returns every event once, oldest first, whatever the number of parts", async () => {
+    for (const segments of [1, 3, 8]) {
+      const { server } = fakeEventServer(ledgers, 5000, 400);
+      const events = await collectApproveEvents(server, { startLedger: 1000, endLedger: 4000 }, segments);
+      expect(events.map((event) => event.ledger)).toEqual([1000, 1001, 1499, 1500, 2750, 3999, 4000]);
+    }
+  });
+
+  it("starts each part at its own ledger", async () => {
+    const { server, requests } = fakeEventServer(ledgers, 5000, 10_000);
+    await collectApproveEvents(server, { startLedger: 1000, endLedger: 3999 }, 3);
+    expect([...requests].sort((a, b) => a - b)).toEqual([1000, 2000, 3000]);
+  });
+
+  it("returns nothing for an empty range", async () => {
+    const { server, requests } = fakeEventServer(ledgers, 5000, 400);
+    expect(await collectApproveEvents(server, { startLedger: 2000, endLedger: 1999 })).toEqual([]);
+    expect(requests).toEqual([]);
+  });
+});
+
+describe("pacing requests", () => {
+  it("keeps results in order and never runs more than the limit at once", async () => {
+    let running = 0;
+    let most = 0;
+    const results = await inParallel([5, 1, 4, 2, 3], 2, async (value) => {
+      most = Math.max(most, ++running);
+      await new Promise((resolve) => setTimeout(resolve, value));
+      running--;
+      return value * 10;
+    });
+    expect(results).toEqual([50, 10, 40, 20, 30]);
+    expect(most).toBe(2);
+  });
+
+  it("tries a failed request again, and gives up after the last attempt", async () => {
+    let calls = 0;
+    const flaky = async () => {
+      if (++calls < 3) throw new Error("refused");
+      return "ok";
+    };
+    expect(await withRetries(3, flaky, 1)).toBe("ok");
+    expect(calls).toBe(3);
+    await expect(withRetries(2, () => Promise.reject(new Error("refused")), 1)).rejects.toThrow("refused");
   });
 });
 
