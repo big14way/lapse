@@ -28,7 +28,8 @@ This repository is being built during the hackathon. What exists today:
 | `contracts/batch-revoke`: closes up to 50 allowances in one call | Deployed on Testnet, with tests |
 | `contracts/demo-seed`: Testnet helper that opens allowances to close | Deployed on Testnet, with tests |
 | `packages/core`: finds an account's open allowances and builds the transactions that close them | Working on Testnet, with tests and a command-line tool |
-| `apps/web`: the web app | The API works on Testnet and Mainnet (read allowances, build the closing and demo transactions, submit). The interface is not built yet |
+| `contracts/mldsa-account`: a contract account that authorizes with an ML-DSA-65 key | Code uploaded on Testnet, with tests. Not audited |
+| `apps/web`: the web app | Landing page and the app page work locally on Testnet and Mainnet: check an address, list what is open, close it from a wallet or from an ML-DSA account. Not deployed yet |
 | Mainnet census of open allowances | Done: [`CENSUS.md`](CENSUS.md), reproducible with `lapse census` |
 
 This table is updated as parts land.
@@ -44,6 +45,9 @@ This table is updated as parts land.
 | 5 allowances found by the reader and closed with the transaction it built | [`3a3e2d0b…b8cf`](https://stellar.expert/explorer/testnet/tx/3a3e2d0b0627e0b7e0272d5326d66c9e19b52884230d218c165558b2b45fb8cf) |
 | 6 demo allowances opened through the web app's API | [`ba17a0c3…c6b9`](https://stellar.expert/explorer/testnet/tx/ba17a0c38acea6b916a279434093a1b79d67221a30d480055cef2c32b7fac6b9) |
 | The same 6 found and closed through the API, one signature | [`e0ff4958…b592`](https://stellar.expert/explorer/testnet/tx/e0ff4958ed8ad4b64e94e76f49f88c425f18c3de5fbf5444cd963640bc84b592) |
+| ML-DSA account created (1,952-byte public key) | [`3bf06bd1…122e`](https://stellar.expert/explorer/testnet/tx/3bf06bd133026d2c2c9540bc3f17777820e44f6d061cac45d4d7e2ff22d0122e) |
+| 6 allowances opened by that account, authorized with one ML-DSA-65 signature | [`7ac898aa…2e4b`](https://stellar.expert/explorer/testnet/tx/7ac898aa77b76299363292b3e33a7ba57fcfec7cc876ecbfdd383b2285c12e4b) |
+| The same 6 closed, one ML-DSA-65 signature | [`390ea177…92db`](https://stellar.expert/explorer/testnet/tx/390ea1771fbc256e4cdfbf92cdcf7e2191ed7405f23ba98495e9b577502692db) |
 
 The IDs and hashes are also in [`deployments/testnet.json`](deployments/testnet.json).
 
@@ -70,6 +74,38 @@ Measured on Testnet on December 15, 2026 with [`scripts/measure-batch.sh`](scrip
 | Fee | 0.0186 XLM | |
 
 What runs out first is none of these. Every token publishes an `approve` event for each allowance it changes, and one transaction may emit at most 16,384 bytes of events. 100 approvals of native XLM in one transaction came to 16,536 bytes and failed. An asset with a long code publishes a larger event, so the contract accepts 50 items per call and Lapse splits a longer list into several calls. Simulation does not enforce the event limit, which is why the contract does.
+
+## Contract accounts and post-quantum signatures
+
+An allowance belongs to an address, and on Stellar an address is either an ordinary account (`G…`, one ed25519 key) or a contract account (`C…`, whose own code decides what counts as a signature). Lapse reads allowances for both and closes them for both. The contracts are the same in either case: `batch-revoke` only calls `from.require_auth()`, so it never needs to know how `from` signs.
+
+What differs is who signs what:
+
+| | Ordinary account | Contract account |
+| --- | --- | --- |
+| Authorizes the call | Its signature on the transaction | A signature inside the call's authorization entry, checked by the account's own code |
+| Pays the fee | The same account | A separate fee account. A contract cannot be the source of a transaction |
+
+In the code this is one interface. `prepareOwnerCall` returns the 32-byte payload the owner must sign, a signer turns it into the value the account expects, and `finishOwnerCall` builds the transaction for the fee account ([`packages/core/src/authorize.ts`](packages/core/src/authorize.ts)). The account checks the signature during simulation, so a wrong one is refused before anything is sent.
+
+The first signer is **ML-DSA-65** (FIPS 204), the post-quantum scheme whose verification Protocol 30 added for contracts. [`contracts/mldsa-account`](contracts/mldsa-account) is a small account contract: it stores one public key at creation and its `__check_auth` verifies an ML-DSA-65 signature over the payload. It has no admin, cannot be upgraded and the key cannot be changed. In the web app, "Post-quantum account" on Testnet creates one, and the same list and the same button then close its allowances with one ML-DSA signature.
+
+Measured on Testnet on December 15, 2026, closing the same six allowances in one transaction:
+
+| | Ordinary account | ML-DSA account |
+| --- | --- | --- |
+| Signature that authorizes | 64 bytes | 3,309 bytes |
+| Transaction size | 4,384 bytes | 7,836 bytes |
+| Fee charged | 0.0022 XLM | 0.0034 XLM |
+
+Creating the account cost 0.077 XLM, once.
+
+Limits, stated plainly:
+
+- No wallet holds an ML-DSA key today, so the web app makes the key itself and keeps it in the browser's storage, next to a throwaway fee account. That is acceptable for test XLM and is why this is Testnet only.
+- The account contract is not audited. It is a minimal signer for this purpose, not a full smart wallet: one key, no recovery.
+- The account does not extend its own lifetime. A first version did so inside the signature check, and the first call it authorized was charged 2.78 XLM of rent, so that was removed.
+- Ordinary accounts on Stellar sign with ed25519 and Lapse cannot change that. Post-quantum signing is available to contract accounts only.
 
 ## How it finds allowances without an indexer
 
