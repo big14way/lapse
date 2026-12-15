@@ -57,7 +57,7 @@ describe("summarize", () => {
       [
         approval({ liveUntilLedger: 1000 + 12 }), // 1 minute
         approval({ liveUntilLedger: 1000 + 13 }), // just over: up to 1 hour
-        approval({ liveUntilLedger: 1000 + 17_280 * 181 }), // more than 180 days
+        approval({ liveUntilLedger: 1000 + 17_280 * 180 }), // the network maximum
         approval({ liveUntilLedger: null }),
         approval({ amount: 0n, liveUntilLedger: 0 }),
       ],
@@ -66,7 +66,7 @@ describe("summarize", () => {
     const by = Object.fromEntries(summary.lifetimes.map((b) => [b.label, b.approvals]));
     expect(by["up to 1 minute"]).toBe(1);
     expect(by["up to 1 hour"]).toBe(1);
-    expect(by["more than 180 days"]).toBe(1);
+    expect(by["more than 90 days"]).toBe(1);
     expect(summary.lifetimeUnknown).toBe(1);
     expect(summary.lifetimes.reduce((sum, b) => sum + b.approvals, 0)).toBe(3);
   });

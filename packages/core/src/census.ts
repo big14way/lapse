@@ -8,8 +8,9 @@ export const LIFETIME_BUCKETS = [
   { label: "up to 1 day", maxSeconds: 86_400 },
   { label: "up to 7 days", maxSeconds: 7 * 86_400 },
   { label: "up to 30 days", maxSeconds: 30 * 86_400 },
-  { label: "up to 180 days", maxSeconds: 180 * 86_400 },
-  { label: "more than 180 days", maxSeconds: Infinity },
+  { label: "up to 90 days", maxSeconds: 90 * 86_400 },
+  // The network caps an allowance's life at about 180 days, so nothing lasts longer.
+  { label: "more than 90 days", maxSeconds: Infinity },
 ] as const;
 
 /** An allowance as its owner last set it, according to the events. */
