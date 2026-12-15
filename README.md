@@ -6,6 +6,19 @@ When you use a Stellar DeFi app it often asks for an allowance: permission to sp
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14 to 29, 2026).
 
+## What is open on Mainnet today
+
+From the census in [`CENSUS.md`](CENSUS.md), run on 2026-12-15 over the 7 days of events the RPC keeps:
+
+- **8,593 accounts** granted an allowance in that week, to 48 spender contracts on 24 tokens. 270 of the 36,121 approvals (0.7%) were someone closing one.
+- **8,358 allowances are open right now**, checked one by one against ledger state, across 8,333 owners.
+- **2,033,270 USDC is within a spender's reach**: for each owner, the balance or the allowance, whichever is smaller. 6,122 owners hold USDC that a spender could take today.
+- 39 open allowances have no limit at all.
+
+Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 153 allowances, 39 of them unlimited. That largest spender's code can be replaced by its owner (its interface has an `upgrade` function), so the permission those accounts gave is a permission to whatever that contract becomes.
+
+No theft through an allowance is known on Stellar. Lapse is for seeing what you have agreed to and closing what you no longer want.
+
 ## Status
 
 This repository is being built during the hackathon. What exists today:
@@ -16,7 +29,7 @@ This repository is being built during the hackathon. What exists today:
 | `contracts/demo-seed`: Testnet helper that opens allowances to close | Deployed on Testnet, with tests |
 | `packages/core`: finds an account's open allowances and builds the transactions that close them | Working on Testnet, with tests and a command-line tool |
 | Web app | Not yet |
-| Mainnet census of open allowances | Not yet |
+| Mainnet census of open allowances | Done: [`CENSUS.md`](CENSUS.md), reproducible with `lapse census` |
 
 This table is updated as parts land.
 
@@ -112,7 +125,7 @@ scripts/measure-batch.sh revoke $BATCH me spenders.txt 50     # closes them in o
 
 ## Work done before the hackathon
 
-No code in this repository was written before the submission period opened on December 14, 2026. Before that date I chose the idea and, on December 11, ran a one-off script that sampled `approve` events on Mainnet to check that open allowances are common enough to matter. That script and its output are not in this repository. Every number this README will quote comes from the census script in this repository, run during the hackathon.
+No code in this repository was written before the submission period opened on December 14, 2026. Before that date I chose the idea and, on December 11, ran a one-off script that sampled `approve` events on Mainnet to check that open allowances are common enough to matter. That script and its output are not in this repository. Every number this README quotes comes from the census command in this repository, run during the hackathon. The December 11 sample turned out to be skewed by a single trading bot, and none of its figures are used.
 
 ## Licence
 
