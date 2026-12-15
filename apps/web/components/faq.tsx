@@ -9,7 +9,7 @@ import { EASE, Reveal } from "./ui";
 const QUESTIONS = [
   {
     q: "Does Lapse ever hold my tokens or my key?",
-    a: "No. It reads public ledger state and builds a transaction. Your wallet signs it, and the only thing that transaction can do is set allowances to zero.",
+    a: "No. It reads public ledger state and builds a transaction. Your wallet signs it, and the only thing that transaction can do is set allowances to zero. The one exception is the Testnet post-quantum account: its test key is made and stored in your browser, and never sent to Lapse.",
   },
   {
     q: "What is an allowance?",
@@ -26,6 +26,10 @@ const QUESTIONS = [
   {
     q: "What does closing cost?",
     a: "A network fee and nothing else. Closing 50 allowances in one transaction was measured at 0.0186 XLM on Testnet.",
+  },
+  {
+    q: "Does it work with post-quantum accounts?",
+    a: "Yes, on Testnet. A contract account can check its own kind of signature, and Lapse closes its allowances the same way: the account signs the call and a separate account pays the fee. The first signer built in is ML-DSA-65. No wallet holds such a key yet, so the app makes a test key and keeps it in your browser. Ordinary accounts still sign with ed25519.",
   },
   {
     q: "Does it work on Mainnet?",
