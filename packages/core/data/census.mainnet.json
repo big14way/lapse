@@ -1,7 +1,7 @@
 {
   "network": "mainnet",
-  "generatedAt": "2026-12-15T17:23:12.067Z",
-  "verifiedAtLedger": 66012806,
+  "generatedAt": "2026-12-15T17:35:19.315Z",
+  "verifiedAtLedger": 66012955,
   "summary": {
     "fromLedger": 65891458,
     "toLedger": 66012397,
@@ -48,6 +48,48 @@
       }
     ],
     "lifetimeUnknown": 0,
+    "perDay": [
+      {
+        "date": "2026-12-08",
+        "approvals": 1213,
+        "revocations": 14
+      },
+      {
+        "date": "2026-12-09",
+        "approvals": 6066,
+        "revocations": 36
+      },
+      {
+        "date": "2026-12-10",
+        "approvals": 5885,
+        "revocations": 22
+      },
+      {
+        "date": "2026-12-11",
+        "approvals": 6688,
+        "revocations": 87
+      },
+      {
+        "date": "2026-12-12",
+        "approvals": 4609,
+        "revocations": 25
+      },
+      {
+        "date": "2026-12-13",
+        "approvals": 4192,
+        "revocations": 21
+      },
+      {
+        "date": "2026-12-14",
+        "approvals": 4538,
+        "revocations": 43
+      },
+      {
+        "date": "2026-12-15",
+        "approvals": 2930,
+        "revocations": 22
+      }
+    ],
     "topSpenders": [
       {
         "spender": "CCZD3AOPOWAABLQCNAUXSDOBAQODUIUEGX36SGQPK6YQD3CQGTYVN6QT",
@@ -295,8 +337,8 @@
   "checked": 8512,
   "notChecked": 2,
   "open": {
-    "allowances": 8359,
-    "accounts": 8334,
+    "allowances": 8358,
+    "accounts": 8333,
     "spenders": [
       {
         "spender": "CCZD3AOPOWAABLQCNAUXSDOBAQODUIUEGX36SGQPK6YQD3CQGTYVN6QT",
@@ -306,8 +348,8 @@
       },
       {
         "spender": "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL",
-        "allowances": 69,
-        "owners": 69,
+        "allowances": 68,
+        "owners": 68,
         "unlimited": 0
       },
       {
@@ -493,10 +535,10 @@
         "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
         "label": "USDC",
         "decimals": 7,
-        "allowances": 8323,
-        "accounts": 8314,
-        "accountsAtRisk": 6119,
-        "reachable": "20344676450612"
+        "allowances": 8322,
+        "accounts": 8313,
+        "accountsAtRisk": 6118,
+        "reachable": "20293489450612"
       },
       {
         "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
@@ -505,7 +547,7 @@
         "allowances": 17,
         "accounts": 17,
         "accountsAtRisk": 17,
-        "reachable": "17115226058"
+        "reachable": "17106211943"
       },
       {
         "token": "CCBNWP5L7ZSXA3DBWCMFAVKFVRW3ZHWO7B5J557W42O64DDZNPJP7VDS",
@@ -523,7 +565,7 @@
         "allowances": 2,
         "accounts": 2,
         "accountsAtRisk": 1,
-        "reachable": "3894002335940"
+        "reachable": "3908454962303"
       },
       {
         "token": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
@@ -550,7 +592,7 @@
         "allowances": 1,
         "accounts": 1,
         "accountsAtRisk": 1,
-        "reachable": "771580867"
+        "reachable": "771417091"
       },
       {
         "token": "CBLLEW7HD2RWATVSMLAGWM4G3WCHSHDJ25ALP4DI6LULV5TU35N2CIZA",
@@ -631,6 +673,6 @@
     "read": 45,
     "accounts": 3,
     "upgradeable": 11,
-    "openHeldByUpgradeable": 8313
+    "openHeldByUpgradeable": 8312
   }
 }

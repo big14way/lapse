@@ -48,6 +48,8 @@ export interface CensusSummary {
   lifetimes: { label: string; approvals: number }[];
   /** Non-zero approvals whose expiry could not be read from the event. */
   lifetimeUnknown: number;
+  /** Approvals per UTC day, oldest first. The first and last day are partial. */
+  perDay: { date: string; approvals: number; revocations: number }[];
   /** Spenders by how many different accounts approved them. */
   topSpenders: SpenderCount[];
   /**
@@ -76,7 +78,14 @@ export function summarize(
   let unlimited = 0;
   let lifetimeUnknown = 0;
 
+  const days = new Map<string, { approvals: number; revocations: number }>();
+
   for (const event of events) {
+    const date = event.closedAt.slice(0, 10);
+    const day = days.get(date) ?? { approvals: 0, revocations: 0 };
+    day.approvals++;
+    if (event.amount === 0n) day.revocations++;
+    days.set(date, day);
     tokens.add(event.token);
     count(perApprover, event.from);
 
@@ -136,6 +145,9 @@ export function summarize(
     busiestApprover: busiest ? { address: busiest[0], approvals: busiest[1] } : null,
     lifetimes,
     lifetimeUnknown,
+    perDay: [...days.entries()]
+      .map(([date, day]) => ({ date, ...day }))
+      .sort((a, b) => a.date.localeCompare(b.date)),
     topSpenders: [...perSpender.entries()]
       .map(([spender, value]) => ({
         spender,

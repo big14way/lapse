@@ -11,11 +11,11 @@ Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hac
 From the census in [`CENSUS.md`](CENSUS.md), run on 2026-12-15 over the 7 days of events the RPC keeps:
 
 - **8,593 accounts** granted an allowance in that week, to 48 spenders on 24 tokens. 270 of the 36,121 approvals (0.7%) were someone closing one.
-- **8,359 allowances are open right now**, checked one by one against ledger state, across 8,334 owners.
-- **2,034,467 USDC is within a spender's reach**: for each owner, the balance or the allowance, whichever is smaller. 6,119 owners hold USDC that a spender could take today.
+- **8,358 allowances are open right now**, checked one by one against ledger state, across 8,333 owners.
+- **2,029,348 USDC is within a spender's reach**: for each owner, the balance or the allowance, whichever is smaller. 6,118 owners hold USDC that a spender could take today.
 - 39 open allowances have no limit at all.
 
-Read those totals with one thing in mind: 8,205 of the 8,334 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 154 allowances, 39 of them unlimited. The census also read the code interface of every spender. 11 of the 45 spender contracts have a function that replaces their own code, and those 11 hold **8,313 of the 8,359 open allowances**. An allowance is given to an address, not to the code that runs there today, so these are permissions to whatever those contracts become. Lapse marks them.
+Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 153 allowances, 39 of them unlimited. The census also read the code interface of every spender. 11 of the 45 spender contracts have a function that replaces their own code, and those 11 hold **8,312 of the 8,358 open allowances**. An allowance is given to an address, not to the code that runs there today, so these are permissions to whatever those contracts become. Lapse marks them.
 
 No theft through an allowance is known on Stellar. Lapse is for seeing what you have agreed to and closing what you no longer want.
 

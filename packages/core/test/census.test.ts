@@ -110,6 +110,21 @@ describe("summarize", () => {
     );
   });
 
+  it("counts approvals per day, oldest first", () => {
+    const summary = summarize(
+      [
+        approval({ closedAt: "2026-12-10T23:59:59Z" }),
+        approval({ closedAt: "2026-12-09T00:00:01Z", amount: 0n }),
+        approval({ closedAt: "2026-12-10T08:00:00Z" }),
+      ],
+      range,
+    );
+    expect(summary.perDay).toEqual([
+      { date: "2026-12-09", approvals: 1, revocations: 1 },
+      { date: "2026-12-10", approvals: 2, revocations: 0 },
+    ]);
+  });
+
   it("reports the range and its length in days", () => {
     const summary = summarize([], { fromLedger: 0, toLedger: 17_280 * 7 });
     expect(summary.days).toBe(7);
