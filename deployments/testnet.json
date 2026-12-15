@@ -1,0 +1,20 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "deployedAt": "2026-12-15",
+  "contracts": {
+    "batchRevoke": {
+      "id": "CCWYQXL3VFOD6ZS2UR22BMXEZ2EFLJ7DXKGXSD25CRGWVZGYOHSMWJVL",
+      "wasmHash": "fbf4891aa6db0fdcfc99514d8ead6b1399b8727c630fd911eaa70db9988fe212"
+    },
+    "demoSeed": {
+      "id": "CAVDNBQZ6CK4S6R3QZRWXXNJZSH62BNSV5T3DQA37T6PVDLMDTZF4T7E",
+      "wasmHash": "93e14283a52a44d7d938b65ff44a0eed07e358f67c932a4630868129cf77df90"
+    }
+  },
+  "transactions": {
+    "open50Allowances": "91b4626ecd069218c5412c86abb00ab3fd5868ebcbf34c9d2e9020333f2e2c45",
+    "close50Allowances": "deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771"
+  }
+}

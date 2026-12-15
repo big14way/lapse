@@ -12,13 +12,24 @@ This repository is being built during the hackathon. What exists today:
 
 | Part | State |
 | --- | --- |
-| `contracts/batch-revoke`: closes several allowances in one call | Written, with tests |
-| Testnet deployment | Not yet |
+| `contracts/batch-revoke`: closes up to 50 allowances in one call | Deployed on Testnet, with tests |
+| `contracts/demo-seed`: Testnet helper that opens allowances to close | Deployed on Testnet, with tests |
 | Allowance reader (TypeScript) | Not yet |
 | Web app | Not yet |
 | Mainnet census of open allowances | Not yet |
 
 This table is updated as parts land.
+
+## On Testnet
+
+| | |
+| --- | --- |
+| `batch-revoke` | [`CCWYQXL3VFOD6ZS2UR22BMXEZ2EFLJ7DXKGXSD25CRGWVZGYOHSMWJVL`](https://stellar.expert/explorer/testnet/contract/CCWYQXL3VFOD6ZS2UR22BMXEZ2EFLJ7DXKGXSD25CRGWVZGYOHSMWJVL) |
+| `demo-seed` | [`CAVDNBQZ6CK4S6R3QZRWXXNJZSH62BNSV5T3DQA37T6PVDLMDTZF4T7E`](https://stellar.expert/explorer/testnet/contract/CAVDNBQZ6CK4S6R3QZRWXXNJZSH62BNSV5T3DQA37T6PVDLMDTZF4T7E) |
+| 50 allowances opened in one transaction | [`91b4626e…2c45`](https://stellar.expert/explorer/testnet/tx/91b4626ecd069218c5412c86abb00ab3fd5868ebcbf34c9d2e9020333f2e2c45) |
+| The same 50 closed in one transaction, one signature | [`deb00e40…a771`](https://stellar.expert/explorer/testnet/tx/deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771) |
+
+The IDs and hashes are also in [`deployments/testnet.json`](deployments/testnet.json).
 
 ## Why a contract
 
@@ -31,6 +42,19 @@ fn revoke(env: Env, from: Address, items: Vec<Item>) -> Result<u32, Error>
 // Item { token: Address, spender: Address }
 ```
 
+### How many fit in one call
+
+Measured on Testnet on December 15, 2026 with [`scripts/measure-batch.sh`](scripts/measure-batch.sh), on the native XLM token contract:
+
+| | Used by a batch of 50 | Network limit per transaction |
+| --- | --- | --- |
+| CPU instructions | 15,271,699 | 400,000,000 |
+| Ledger entries written | 50 | 200 |
+| Bytes written | 15,000 | 132,096 |
+| Fee | 0.0186 XLM | |
+
+What runs out first is none of these. Every token publishes an `approve` event for each allowance it changes, and one transaction may emit at most 16,384 bytes of events. 100 approvals of native XLM in one transaction came to 16,536 bytes and failed. An asset with a long code publishes a larger event, so the contract accepts 50 items per call and Lapse splits a longer list into several calls. Simulation does not enforce the event limit, which is why the contract does.
+
 ## How to run
 
 Requirements: [Rust](https://www.rust-lang.org/tools/install) with the `wasm32v1-none` target and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli/install-cli) 30 or newer.
@@ -39,7 +63,17 @@ Requirements: [Rust](https://www.rust-lang.org/tools/install) with the `wasm32v1
 git clone https://github.com/big14way/lapse.git
 cd lapse
 cargo test                # contract tests
-stellar contract build    # builds target/wasm32v1-none/release/batch_revoke.wasm
+stellar contract build    # builds target/wasm32v1-none/release/*.wasm
+```
+
+To repeat the Testnet measurement with your own account (`stellar keys generate me --network testnet --fund`):
+
+```sh
+SEED=CAVDNBQZ6CK4S6R3QZRWXXNJZSH62BNSV5T3DQA37T6PVDLMDTZF4T7E
+BATCH=CCWYQXL3VFOD6ZS2UR22BMXEZ2EFLJ7DXKGXSD25CRGWVZGYOHSMWJVL
+scripts/measure-batch.sh seed $SEED me 50 spenders.txt        # opens 50 allowances in one transaction
+scripts/measure-batch.sh simulate $BATCH me spenders.txt 50   # prints the resources closing them would use
+scripts/measure-batch.sh revoke $BATCH me spenders.txt 50     # closes them in one transaction
 ```
 
 ## Work done before the hackathon
