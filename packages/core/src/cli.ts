@@ -7,7 +7,12 @@ import { rpc } from "@stellar/stellar-sdk";
 import { scanApproveEvents } from "./events.js";
 import { findAllowances } from "./find.js";
 import { NETWORKS, type NetworkName } from "./networks.js";
+import { readBalances } from "./balances.js";
+import { summarize } from "./census.js";
 import { emptyRegistry, mergeEvents, type Registry } from "./registry.js";
+import { openStats, renderCensus } from "./report.js";
+import { readTokens } from "./tokens.js";
+import { verifyOpen } from "./verify.js";
 import { buildRevokeTransactions } from "./revoke.js";
 import { formatAmount, tokenLabel } from "./tokens.js";
 import type { ApproveEvent } from "./types.js";
@@ -21,6 +26,11 @@ const USAGE = `Usage:
       every open allowance of an account. Sign and send them with any wallet
       or with the Stellar CLI:
         lapse revoke <address> | stellar tx sign --sign-with-key <key> | stellar tx send
+
+  lapse census [--network testnet|mainnet] --events <file> [--registry <file>] [--out <file>]
+      Summarizes the approvals saved by "scan --events", checks against
+      ledger state which allowances are still open and what they expose, and
+      writes the result as Markdown (default CENSUS.md) and JSON.
 
   lapse scan [--network testnet|mainnet] [--registry <file>] [--from <ledger>] [--events <file>]
       Reads approve events from the RPC's event window and adds the
@@ -66,6 +76,7 @@ async function main(): Promise<void> {
       registry: { type: "string" },
       from: { type: "string" },
       events: { type: "string" },
+      out: { type: "string" },
       json: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -158,6 +169,68 @@ async function main(): Promise<void> {
     console.log(
       `${events.length} approvals in ledgers ${covered.fromLedger}–${toLedger}; ` +
         `registry now holds ${merged.entries.length} (token, spender) pairs: ${registryPath}`,
+    );
+    return;
+  }
+
+  if (command === "census") {
+    if (!values.events) throw new Error("census needs --events <file> written by scan");
+    const registry = loadRegistry(registryPath, network.name);
+    const events = loadEvents(resolve(values.events));
+    if (events.length === 0) throw new Error(`no approvals in ${values.events}`);
+    const ledgers = events.map((event) => event.ledger);
+    const range = {
+      fromLedger: registry.fromLedger ?? ledgers.reduce((a, b) => Math.min(a, b)),
+      toLedger: registry.toLedger ?? ledgers.reduce((a, b) => Math.max(a, b)),
+    };
+
+    const summary = summarize(events, range);
+    console.error(`${summary.approvals} approvals, ${summary.expectedOpen.length} expected open`);
+    const tokens = await readTokens(server, network, [...new Set(events.map((event) => event.token))]);
+    const verified = await verifyOpen(server, summary.expectedOpen, tokens, (done, total) =>
+      process.stderr.write(`\r  allowances read: ${done} of ${total}`),
+    );
+    process.stderr.write("\n");
+    const balances = await readBalances(
+      server,
+      verified.open.map((grant) => ({ address: grant.from, token: grant.token })),
+      tokens,
+    );
+    const stats = openStats(verified.open, verified.latestLedger, tokens, balances);
+
+    const report = renderCensus({
+      network: network.name,
+      rpcUrl: network.rpcUrl,
+      generatedAt: new Date(),
+      summary,
+      verifiedAtLedger: verified.latestLedger,
+      checked: verified.checked,
+      notChecked: verified.notChecked,
+      stats,
+    });
+    const outPath = resolve(values.out ?? "CENSUS.md");
+    writeFileSync(outPath, report);
+    const jsonPath = resolve(dataDir, `census.${network.name}.json`);
+    mkdirSync(dataDir, { recursive: true });
+    const { expectedOpen, ...counts } = summary;
+    writeFileSync(
+      jsonPath,
+      `${JSON.stringify(
+        {
+          network: network.name,
+          generatedAt: new Date().toISOString(),
+          verifiedAtLedger: verified.latestLedger,
+          summary: { ...counts, expectedOpen: expectedOpen.length },
+          checked: verified.checked,
+          notChecked: verified.notChecked,
+          open: stats,
+        },
+        plain,
+        2,
+      )}\n`,
+    );
+    console.log(
+      `${stats.allowances} allowances open across ${stats.accounts} owners; wrote ${outPath} and ${jsonPath}`,
     );
     return;
   }
