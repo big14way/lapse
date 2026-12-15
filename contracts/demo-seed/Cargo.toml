@@ -1,0 +1,18 @@
+[package]
+name = "demo-seed"
+description = "Testnet helper: opens several SEP-41 token allowances for one account in a single call, so the Lapse demo has something to close."
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
