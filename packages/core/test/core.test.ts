@@ -271,3 +271,14 @@ describe("display", () => {
     expect(tokenLabel(undefined, XLM)).toBe("CDLZ…CYSC");
   });
 });
+
+describe("spenders", () => {
+  it("recognizes the functions that replace a contract's code", async () => {
+    const { findUpgradeFunction } = await import("../src/index.js");
+    expect(findUpgradeFunction(["swap", "upgrade", "deposit"])).toBe("upgrade");
+    expect(findUpgradeFunction(["update_wasm"])).toBe("update_wasm");
+    expect(findUpgradeFunction(["set_wasm_hash"])).toBe("set_wasm_hash");
+    expect(findUpgradeFunction(["update_price", "upgrade_tier", "transfer"])).toBeNull();
+    expect(findUpgradeFunction([])).toBeNull();
+  });
+});
