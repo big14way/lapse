@@ -14,7 +14,7 @@ const FACTS = [
     name: "Spender",
     count: `${c.spenders} spenders seen`,
     slot: "facts-spender",
-    alt: "People walking on a busy street, seen from behind",
+    alt: "People crossing a street, seen from the waist down",
     text: "Who can take the tokens: a contract, where code decides, or an ordinary account, where a person holds the key.",
     notes: [
       { tag: "Read", line: "Spender is a contract" },
@@ -25,7 +25,7 @@ const FACTS = [
     name: "Amount",
     count: `${c.unlimited} with no limit`,
     slot: "facts-amount",
-    alt: "An open-plan office with people at long desks",
+    alt: "An open-plan office with a few people at a long table",
     text: "How much is left of what you approved, and how much of it your balance could actually cover today.",
     notes: [
       { tag: "Read", line: "No limit set" },
@@ -36,7 +36,7 @@ const FACTS = [
     name: "Expiry",
     count: "Up to 180 days",
     slot: "facts-expiry",
-    alt: "A station concourse with a large clock",
+    alt: "A clock under the iron roof of a railway station",
     text: "The ledger after which the allowance stops working by itself, shown as a date you can read.",
     notes: [
       { tag: "Read", line: "Valid until a set ledger" },
@@ -47,7 +47,7 @@ const FACTS = [
     name: "Code",
     count: `${c.upgradeable} of ${c.contracts} upgradeable`,
     slot: "facts-code",
-    alt: "Two people looking at a screen of code",
+    alt: "A screen of code, seen at an angle",
     text: "Whether the spender has a function that replaces its own code. If it does, you approved whatever it becomes.",
     notes: [
       { tag: "Read", line: "Has an upgrade function" },

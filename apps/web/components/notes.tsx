@@ -7,7 +7,7 @@ const c = CENSUS;
 const rows = [
   {
     slot: "notes-contract",
-    alt: "A patch panel with cables",
+    alt: "Blue network cables fanning out of a switch",
     kind: "Contract",
     where: "README",
     title: "Why closing many allowances needs a contract",
@@ -15,7 +15,7 @@ const rows = [
   },
   {
     slot: "notes-limits",
-    alt: "Hands sorting printed pages on a desk",
+    alt: "Hands over printed pages on a table, one holding a pen",
     kind: "Limits",
     where: "README",
     title: "How many fit in one call: the 16 KB event limit",
@@ -23,7 +23,7 @@ const rows = [
   },
   {
     slot: "notes-reader",
-    alt: "A desk with monitors in a dark room",
+    alt: "A desk, a chair and a dark monitor in a dim room",
     kind: "Reader",
     where: "README",
     title: "Finding allowances without an indexer",
@@ -53,7 +53,7 @@ export function Notes() {
               <div className="relative h-[320px] overflow-hidden rounded-[20px] p-[18px] sm:h-[420px]">
                 <Photo
                   slot="notes-census"
-                  alt="A lit desk in a dark office at night"
+                  alt="A desk lamp lit in a dark office, the city behind it"
                   grayscale
                   className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                 />

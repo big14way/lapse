@@ -182,6 +182,10 @@ scripts/measure-batch.sh revoke $BATCH me spenders.txt 50     # closes them in o
 
 No code in this repository was written before the submission period opened on December 14, 2026. Before that date I chose the idea and, on December 11, ran a one-off script that sampled `approve` events on Mainnet to check that open allowances are common enough to matter. That script and its output are not in this repository. Every number this README quotes comes from the census command in this repository, run during the hackathon. The December 11 sample turned out to be skewed by a single trading bot, and none of its figures are used.
 
+## Credits
+
+The photographs on the landing page are from Unsplash, under the Unsplash License. Each one is listed with its photographer and source in [`apps/web/public/photos/CREDITS.md`](apps/web/public/photos/CREDITS.md). The page design follows the layout of the Bastion template on the Framer Marketplace; every word, image and line of code here is this project's own.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

@@ -61,7 +61,7 @@ export function Problem() {
         <div className="flex flex-1 flex-col gap-6">
           <Card
             slot="problem-granted"
-            alt="A dim control room with rows of desks"
+            alt="A control desk with switches and small screens"
             label="01 — GRANTED"
             title="An app asks once and keeps the permission"
             body="A swap, a vault or a checkout asks you to approve an amount and an expiry. You stop using the app. The approval keeps running until its last ledger."
@@ -94,7 +94,7 @@ export function Problem() {
 
           <Card
             slot="problem-unseen"
-            alt="Close view of machinery in a server hall"
+            alt="An aisle between tall racks in a server hall"
             label="02 — UNSEEN"
             title="The entry is not in your account"
             body="An allowance lives in a temporary ledger entry inside the token contract, keyed by you and the spender. To see it, you have to know which spender to ask about."
@@ -120,7 +120,7 @@ export function Problem() {
 
           <Card
             slot="problem-closed"
-            alt="Hands on a laptop keyboard in low light"
+            alt="A hand writing on a tablet in low light"
             label="03 — CLOSED"
             title="One signature sets them to zero"
             body="Lapse reads the candidates from the ledger, lists what is open and builds one call that closes everything you tick. It closes all of them or none."
