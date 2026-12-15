@@ -9,8 +9,10 @@ import { findAllowances } from "./find.js";
 import { NETWORKS, type NetworkName } from "./networks.js";
 import { readBalances } from "./balances.js";
 import { summarize } from "./census.js";
-import { emptyRegistry, mergeEvents, type Registry } from "./registry.js";
-import { openStats, renderCensus } from "./report.js";
+import { inspectAccount } from "./inspect.js";
+import { emptyRegistry, mergeEvents, registrySpenders, type Registry } from "./registry.js";
+import { readSpender, type SpenderInfo } from "./spenders.js";
+import { openStats, renderCensus, surveySpenders } from "./report.js";
 import { readTokens } from "./tokens.js";
 import { verifyOpen } from "./verify.js";
 import { buildRevokeTransactions } from "./revoke.js";
@@ -26,6 +28,10 @@ const USAGE = `Usage:
       every open allowance of an account. Sign and send them with any wallet
       or with the Stellar CLI:
         lapse revoke <address> | stellar tx sign --sign-with-key <key> | stellar tx send
+
+  lapse spenders [--network testnet|mainnet] [--registry <file>]
+      Reads the interface of every spender in the registry and records
+      which of them can have their code replaced.
 
   lapse census [--network testnet|mainnet] --events <file> [--registry <file>] [--out <file>]
       Summarizes the approvals saved by "scan --events", checks against
@@ -55,6 +61,13 @@ function loadRegistry(path: string, network: NetworkName): Registry {
 /** JSON has no big integers, so amounts are written as strings. */
 const plain = (_key: string, value: unknown): unknown =>
   typeof value === "bigint" ? value.toString() : value;
+
+/** Reads spender details saved by "lapse spenders". */
+function loadSpenders(path: string): Map<string, SpenderInfo> {
+  if (!existsSync(path)) return new Map();
+  const infos = JSON.parse(readFileSync(path, "utf8")) as SpenderInfo[];
+  return new Map(infos.map((info) => [info.id, info]));
+}
 
 /** Reads approvals saved by an earlier scan, one JSON object per line. */
 function loadEvents(path: string): ApproveEvent[] {
@@ -91,33 +104,63 @@ async function main(): Promise<void> {
   }
   const network = NETWORKS[values.network];
   const registryPath = values.registry ? resolve(values.registry) : defaultRegistryPath(network.name);
+  const spendersPath = resolve(dataDir, `spenders.${network.name}.json`);
   const server = new rpc.Server(network.rpcUrl);
 
   if (command === "allowances") {
     if (!address) throw new Error("allowances needs an address");
     const registry = loadRegistry(registryPath, network.name);
-    const found = await findAllowances(server, network, address, registry);
+    const report = await inspectAccount(server, network, address, registry, loadSpenders(spendersPath));
 
     if (values.json) {
-      process.stdout.write(`${JSON.stringify(found.allowances, plain, 2)}\n`);
+      const findings = report.findings.map((finding) => ({
+        ...finding,
+        tokenLabel: tokenLabel(report.tokens.get(finding.token), finding.token),
+        spenderUpgradeFunction: report.spenders.get(finding.spender)?.upgradeFunction ?? null,
+      }));
+      process.stdout.write(`${JSON.stringify(findings, plain, 2)}\n`);
       return;
     }
     console.log(
-      `${found.allowances.length} open allowance(s) for ${address} on ${network.name} ` +
-        `at ledger ${found.latestLedger} (${found.pairsChecked} pairs checked)`,
+      `${report.findings.length} open allowance(s) for ${address} on ${network.name} ` +
+        `at ledger ${report.latestLedger} (${report.pairsChecked} pairs checked)`,
     );
-    for (const allowance of found.allowances) {
-      const token = found.tokens.get(allowance.token);
-      const amount = allowance.unlimited
-        ? "unlimited"
-        : formatAmount(allowance.amount, token?.decimals ?? null);
-      const expiry = allowance.expiresAt
-        ? `until ledger ${allowance.liveUntilLedger} (~${allowance.expiresAt.toISOString().slice(0, 10)})`
+    for (const finding of report.findings) {
+      const token = report.tokens.get(finding.token);
+      const label = tokenLabel(token, finding.token);
+      const decimals = token?.decimals ?? null;
+      const amount = finding.unlimited ? "unlimited" : formatAmount(finding.amount, decimals);
+      const expiry = finding.expiresAt
+        ? `until ledger ${finding.liveUntilLedger} (~${finding.expiresAt.toISOString().slice(0, 10)})`
         : "expiry unknown";
-      console.log(
-        `  ${amount} ${tokenLabel(token, allowance.token)}  ->  ${allowance.spender}  ${expiry}`,
-      );
+      console.log(`  ${amount} ${label}  ->  ${finding.spender}  ${expiry}`);
+      if (finding.inReach !== null) {
+        console.log(`      in reach now: ${formatAmount(finding.inReach, decimals)} ${label}`);
+      }
+      const upgrade = report.spenders.get(finding.spender)?.upgradeFunction;
+      if (upgrade) console.log(`      this spender's code can be replaced (function "${upgrade}")`);
     }
+    return;
+  }
+
+  if (command === "spenders") {
+    const registry = loadRegistry(registryPath, network.name);
+    const ids = registrySpenders(registry);
+    const infos: SpenderInfo[] = [];
+    for (const [i, id] of ids.entries()) {
+      process.stderr.write(`\r  spender ${i + 1} of ${ids.length}`);
+      infos.push(await readSpender(server, id));
+    }
+    process.stderr.write("\n");
+    mkdirSync(dirname(spendersPath), { recursive: true });
+    writeFileSync(spendersPath, `${JSON.stringify(infos, null, 2)}\n`);
+    const contracts = infos.filter((info) => info.kind === "contract");
+    const read = contracts.filter((info) => info.functions !== null);
+    const upgradeable = read.filter((info) => info.upgradeFunction !== null);
+    console.log(
+      `${infos.length} spenders: ${contracts.length} contracts, ${read.length} with a readable interface, ` +
+        `${upgradeable.length} of those can have their code replaced: ${spendersPath}`,
+    );
     return;
   }
 
@@ -198,7 +241,11 @@ async function main(): Promise<void> {
     );
     const stats = openStats(verified.open, verified.latestLedger, tokens, balances);
 
+    const surveyed = [...loadSpenders(spendersPath).values()];
+    const survey = surveyed.length > 0 ? surveySpenders(surveyed, stats.spenders) : null;
+
     const report = renderCensus({
+      ...(survey ? { survey } : {}),
       network: network.name,
       rpcUrl: network.rpcUrl,
       generatedAt: new Date(),
@@ -224,6 +271,7 @@ async function main(): Promise<void> {
           checked: verified.checked,
           notChecked: verified.notChecked,
           open: stats,
+          spenderSurvey: survey,
         },
         plain,
         2,

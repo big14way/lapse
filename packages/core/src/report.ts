@@ -136,7 +136,42 @@ function concentration(stats: OpenStats): string[] {
   ];
 }
 
+/** What reading every spender's interface showed. */
+export interface SpenderSurvey {
+  /** Spenders that are contracts, and how many of those had a readable interface. */
+  contracts: number;
+  read: number;
+  /** Spenders that are ordinary accounts: someone holds their key. */
+  accounts: number;
+  /** Contracts whose interface has a function that replaces their code. */
+  upgradeable: number;
+  /** Open allowances held by those contracts. */
+  openHeldByUpgradeable: number;
+}
+
+/** Counts, among the spenders that hold open allowances and the ones seen in events, which can change. */
+export function surveySpenders(
+  spenders: readonly { id: string; kind: string; functions: string[] | null; upgradeFunction: string | null }[],
+  holdings: readonly SpenderHoldings[],
+): SpenderSurvey {
+  const contracts = spenders.filter((spender) => spender.kind === "contract");
+  const upgradeable = new Set(
+    contracts.filter((spender) => spender.upgradeFunction !== null).map((spender) => spender.id),
+  );
+  return {
+    contracts: contracts.length,
+    read: contracts.filter((spender) => spender.functions !== null).length,
+    accounts: spenders.length - contracts.length,
+    upgradeable: upgradeable.size,
+    openHeldByUpgradeable: holdings
+      .filter((row) => upgradeable.has(row.spender))
+      .reduce((sum, row) => sum + row.allowances, 0),
+  };
+}
+
 export interface ReportInput {
+  /** Present when `lapse spenders` has been run for this network. */
+  survey?: SpenderSurvey;
   network: string;
   rpcUrl: string;
   generatedAt: Date;
@@ -145,6 +180,25 @@ export interface ReportInput {
   checked: number;
   notChecked: number;
   stats: OpenStats;
+}
+
+function surveySection(survey: SpenderSurvey | undefined, stats: OpenStats): string[] {
+  if (!survey) return [];
+  return [
+    "## Can the spender change?",
+    "",
+    "An allowance is given to an address, not to the code that runs there today. For every spender seen in the period, the interface embedded in its Wasm was read (`lapse spenders`).",
+    "",
+    "| | |",
+    "| --- | ---: |",
+    `| Spenders that are contracts | ${n(survey.contracts)} (${n(survey.read)} with a readable interface) |`,
+    `| of which have a function that replaces their own code | ${n(survey.upgradeable)} |`,
+    `| Open allowances held by those contracts | ${n(survey.openHeldByUpgradeable)} of ${n(stats.allowances)} (${percent(survey.openHeldByUpgradeable, stats.allowances)}) |`,
+    `| Spenders that are ordinary accounts, where a person holds the key | ${n(survey.accounts)} |`,
+    "",
+    "A contract counts when one of its functions is named like an upgrade (`upgrade`, `update_wasm` and the like) and takes a 32-byte argument, the shape of a new code hash. The check can miss a contract that replaces its code under another name. A contract with no such function may still be controlled through settings its admin can change.",
+    "",
+  ];
 }
 
 /** Writes the census as a Markdown document. */
@@ -230,6 +284,7 @@ export function renderCensus(input: ReportInput): string {
           `| \`${row.spender}\` | ${n(row.allowances)} | ${n(row.owners)} | ${n(row.unlimited)} |`,
       ),
     "",
+    ...surveySection(input.survey, stats),
     "## What spenders could take right now",
     "",
     "For each owner and token: the owner's balance, or the total of its open allowances on that token if that is smaller. Read from ledger state, in token units. For XLM the balance includes the account's reserve.",

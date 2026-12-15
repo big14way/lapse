@@ -275,10 +275,88 @@ describe("display", () => {
 describe("spenders", () => {
   it("recognizes the functions that replace a contract's code", async () => {
     const { findUpgradeFunction } = await import("../src/index.js");
-    expect(findUpgradeFunction(["swap", "upgrade", "deposit"])).toBe("upgrade");
-    expect(findUpgradeFunction(["update_wasm"])).toBe("update_wasm");
-    expect(findUpgradeFunction(["set_wasm_hash"])).toBe("set_wasm_hash");
-    expect(findUpgradeFunction(["update_price", "upgrade_tier", "transfer"])).toBeNull();
+    const fn = (name: string, takesHash = false) => ({ name, takesHash });
+    expect(findUpgradeFunction([fn("swap"), fn("upgrade", true), fn("deposit")])).toBe("upgrade");
+    expect(findUpgradeFunction([fn("update_wasm", true)])).toBe("update_wasm");
+    expect(findUpgradeFunction([fn("set_wasm_hash", true)])).toBe("set_wasm_hash");
+    // Named like an upgrade but takes no hash: it updates something else.
+    expect(findUpgradeFunction([fn("update"), fn("upgrade_tier")])).toBeNull();
+    // Takes 32 bytes but is not named like an upgrade: a salt or a key.
+    expect(findUpgradeFunction([fn("deploy", true), fn("set_authority", true)])).toBeNull();
     expect(findUpgradeFunction([])).toBeNull();
+  });
+});
+
+describe("inspect", () => {
+  it("puts in reach the smaller of balance and allowance", async () => {
+    const { reach } = await import("../src/index.js");
+    expect(reach(100n, 40n)).toBe(40n);
+    expect(reach(25n, 40n)).toBe(25n);
+    expect(reach(0n, 40n)).toBe(0n);
+    expect(reach(null, 40n)).toBeNull();
+  });
+
+  it("lists unlimited allowances first, then upgradeable spenders, then the latest expiry", async () => {
+    const { byExposure } = await import("../src/index.js");
+    const finding = (spender: string, unlimited: boolean, liveUntilLedger: number) => ({
+      token: "T",
+      spender,
+      amount: 1n,
+      liveUntilLedger,
+      expiresAt: null,
+      unlimited,
+      balance: null,
+      inReach: null,
+    });
+    const spenders = new Map([
+      ["fixed", { id: "fixed", kind: "contract" as const, functions: ["swap"], upgradeFunction: null }],
+      ["changes", { id: "changes", kind: "contract" as const, functions: ["upgrade"], upgradeFunction: "upgrade" }],
+    ]);
+    const sorted = [
+      finding("fixed", false, 900),
+      finding("fixed", false, 100),
+      finding("changes", false, 50),
+      finding("fixed", true, 10),
+    ].sort(byExposure(spenders));
+    expect(sorted.map((f) => `${f.spender}:${f.liveUntilLedger}`)).toEqual([
+      "fixed:10",
+      "changes:50",
+      "fixed:900",
+      "fixed:100",
+    ]);
+  });
+});
+
+describe("demo", () => {
+  it("opens six test allowances that expire within the network's limit", async () => {
+    const { demoGrants, NETWORKS, I128_MAX } = await import("../src/index.js");
+    const grants = demoGrants(NETWORKS.testnet, 1_000_000);
+    expect(grants).toHaveLength(6);
+    expect(new Set(grants.map((g) => g.spender)).size).toBe(6);
+    expect(grants.filter((g) => g.amount === I128_MAX)).toHaveLength(1);
+    expect(new Set(grants.map((g) => g.token)).size).toBe(1);
+    // An allowance cannot outlive the longest entry lifetime, 3,110,400 ledgers.
+    for (const grant of grants) {
+      expect(grant.liveUntilLedger).toBeGreaterThan(1_000_000);
+      expect(grant.liveUntilLedger - 1_000_000).toBeLessThan(3_110_400);
+    }
+  });
+
+  it("encodes a grant as a map with sorted keys", async () => {
+    const { grantToScVal } = await import("../src/index.js");
+    const { scValToNative } = await import("@stellar/stellar-sdk");
+    const value = grantToScVal({
+      token: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      spender: "GDX4KLVI4ZJCKOAR4IYKAT4VOZ3BHHGGGFWRAP3ICC5WHYLMZI7EZNEY",
+      amount: 70n,
+      liveUntilLedger: 123,
+    });
+    expect(Object.keys(scValToNative(value) as object)).toEqual([
+      "amount",
+      "live_until_ledger",
+      "spender",
+      "token",
+    ]);
+    expect((scValToNative(value) as { amount: bigint }).amount).toBe(70n);
   });
 });

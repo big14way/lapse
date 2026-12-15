@@ -118,3 +118,28 @@ describe("summarize", () => {
     expect(summary.expectedOpen).toEqual([]);
   });
 });
+
+describe("surveySpenders", () => {
+  it("counts upgradeable contracts and the open allowances they hold", async () => {
+    const { surveySpenders } = await import("../src/index.js");
+    const survey = surveySpenders(
+      [
+        { id: "A", kind: "contract", functions: ["upgrade", "swap"], upgradeFunction: "upgrade" },
+        { id: "B", kind: "contract", functions: ["swap"], upgradeFunction: null },
+        { id: "C", kind: "contract", functions: null, upgradeFunction: null },
+        { id: "G", kind: "account", functions: null, upgradeFunction: null },
+      ],
+      [
+        { spender: "A", allowances: 40, owners: 40, unlimited: 0 },
+        { spender: "B", allowances: 5, owners: 4, unlimited: 1 },
+      ],
+    );
+    expect(survey).toEqual({
+      contracts: 3,
+      read: 2,
+      accounts: 1,
+      upgradeable: 1,
+      openHeldByUpgradeable: 40,
+    });
+  });
+});
