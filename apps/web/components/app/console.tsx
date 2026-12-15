@@ -452,7 +452,10 @@ export function Console() {
                   signatures={signatures}
                   signer={signer}
                   work={work}
-                  onConnect={() => setMenu(true)}
+                  onConnect={() => {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    setMenu(true);
+                  }}
                   onConfirm={() => setWork({ state: "confirm" })}
                   onCancel={() => setWork({ state: "none" })}
                   onClose={close}

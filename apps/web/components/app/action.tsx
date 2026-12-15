@@ -148,7 +148,7 @@ export function SignerMenu({
           className="btn btn-primary btn-sm !px-5"
         >
           <Wallet size={16} />
-          {connecting ? "Opening…" : "Connect"}
+          {connecting ? "Opening…" : "Connect wallet"}
         </button>
       )}
 
@@ -163,7 +163,8 @@ export function SignerMenu({
                 {signer.kind === "mldsa" ? (
                   <p className="text-[12px] leading-[1.5] text-muted">
                     Signs with ML-DSA-65, a post-quantum scheme, on Testnet. The key is kept in this
-                    browser.{feeAccount ? ` Fees are paid by ${shortAddress(feeAccount)}.` : ""}
+                    browser.{feeAccount ? ` Fees are paid by ${shortAddress(feeAccount)}.` : ""} Switching to
+                    a wallet keeps it for later.
                   </p>
                 ) : (
                   <p className="text-[12px] leading-[1.5] text-muted">Signs with ed25519 in your wallet.</p>
@@ -172,6 +173,28 @@ export function SignerMenu({
               <button type="button" onClick={onShow} disabled={busy} className="btn btn-secondary btn-sm w-full">
                 Show its allowances
               </button>
+              {signer.kind === "mldsa" ? (
+                <button
+                  type="button"
+                  onClick={() => onPick("wallet")}
+                  disabled={busy}
+                  className="btn btn-primary btn-sm w-full"
+                >
+                  <Wallet size={15} />
+                  Use a wallet instead
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onPick("mldsa")}
+                  disabled={busy || network !== "testnet"}
+                  title={network === "testnet" ? undefined : "Switch to Testnet to use it"}
+                  className="btn btn-secondary btn-sm w-full"
+                >
+                  <KeyRound size={15} />
+                  Use a post-quantum account
+                </button>
+              )}
               {signer.kind === "mldsa" && sure ? (
                 <div className="flex flex-col gap-2 rounded-[12px] bg-[#fdecec] p-3">
                   <p className="text-[12px] leading-[1.5] text-bad">
