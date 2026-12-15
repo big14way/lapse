@@ -25,6 +25,7 @@ export async function POST(request: Request): Promise<NextResponse<RevokePlan | 
     return NextResponse.json({
       networkPassphrase: network.passphrase,
       transactions: [{ xdr: transaction.toXDR(), count: grants.length }],
+      pairs: grants.map(({ token, spender }) => ({ token, spender })),
     });
   } catch (error) {
     console.error("demo", error);

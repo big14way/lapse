@@ -8,16 +8,20 @@ import {
   tokenLabel,
   type Inspection,
   type NetworkConfig,
+  type Pair,
   type Registry,
   type SpenderInfo,
+  type TokenInfo,
 } from "@lapse/core";
 import registryMainnet from "@lapse/core/data/registry.mainnet.json";
 import spendersMainnet from "@lapse/core/data/spenders.mainnet.json";
+import tokensMainnet from "@lapse/core/data/tokens.mainnet.json";
 import type { InspectionView, NetworkName } from "./view";
 
 /**
  * The data that ships with @lapse/core: the spender registry built by
- * `lapse scan` and what `lapse spenders` learned about each spender. Testnet
+ * `lapse scan`, what `lapse spenders` learned about each spender and the
+ * token details saved by `lapse tokens`. Testnet
  * has no registry: there, an account's own recent approvals are enough.
  */
 const registries: Record<NetworkName, Registry> = {
@@ -27,6 +31,11 @@ const registries: Record<NetworkName, Registry> = {
 
 const spenders: Record<NetworkName, Map<string, SpenderInfo>> = {
   mainnet: new Map((spendersMainnet as SpenderInfo[]).map((info) => [info.id, info])),
+  testnet: new Map(),
+};
+
+const tokens: Record<NetworkName, Map<string, TokenInfo>> = {
+  mainnet: new Map((tokensMainnet as TokenInfo[]).map((info) => [info.id, info])),
   testnet: new Map(),
 };
 
@@ -51,11 +60,24 @@ export function isAddress(value: string): boolean {
   return StrKey.isValidEd25519PublicKey(value) || StrKey.isValidContract(value);
 }
 
-export async function inspect(network: NetworkConfig, owner: string): Promise<InspectionView> {
+/**
+ * Reads an account's open allowances. With `only`, nothing is searched for:
+ * just those token and spender pairs are read again, which takes one request.
+ */
+export async function inspect(
+  network: NetworkConfig,
+  owner: string,
+  only?: readonly Pair[],
+): Promise<InspectionView> {
   const known = knownSpenders(network);
-  const report = await inspectAccount(serverFor(network), network, owner, registryFor(network), known);
-  // Keep what was just learned, so the next request does not download the same code.
+  const report = await inspectAccount(serverFor(network), network, owner, registryFor(network), {
+    knownSpenders: known,
+    knownTokens: tokens[network.name],
+    ...(only ? { only } : {}),
+  });
+  // Keep what was just learned, so the next request does not ask for it again.
   for (const [id, info] of report.spenders) known.set(id, info);
+  for (const [id, info] of report.tokens) tokens[network.name].set(id, info);
   return toView(network, report);
 }
 

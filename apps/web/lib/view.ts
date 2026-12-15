@@ -58,6 +58,15 @@ export interface RevokeRequest {
 export interface RevokePlan {
   networkPassphrase: string;
   transactions: PendingTransaction[];
+  /** The allowances the demo transaction opens, so they can be read back without a search. */
+  pairs?: { token: string; spender: string }[];
+}
+
+/** POST /api/allowances: read these pairs again for one account. */
+export interface RecheckRequest {
+  network: NetworkName;
+  address: string;
+  pairs: { token: string; spender: string }[];
 }
 
 export interface SubmitResult {
