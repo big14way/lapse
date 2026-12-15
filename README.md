@@ -14,7 +14,7 @@ This repository is being built during the hackathon. What exists today:
 | --- | --- |
 | `contracts/batch-revoke`: closes up to 50 allowances in one call | Deployed on Testnet, with tests |
 | `contracts/demo-seed`: Testnet helper that opens allowances to close | Deployed on Testnet, with tests |
-| Allowance reader (TypeScript) | Not yet |
+| `packages/core`: finds an account's open allowances and builds the transactions that close them | Working on Testnet, with tests and a command-line tool |
 | Web app | Not yet |
 | Mainnet census of open allowances | Not yet |
 
@@ -28,6 +28,7 @@ This table is updated as parts land.
 | `demo-seed` | [`CAVDNBQZ6CK4S6R3QZRWXXNJZSH62BNSV5T3DQA37T6PVDLMDTZF4T7E`](https://stellar.expert/explorer/testnet/contract/CAVDNBQZ6CK4S6R3QZRWXXNJZSH62BNSV5T3DQA37T6PVDLMDTZF4T7E) |
 | 50 allowances opened in one transaction | [`91b4626e…2c45`](https://stellar.expert/explorer/testnet/tx/91b4626ecd069218c5412c86abb00ab3fd5868ebcbf34c9d2e9020333f2e2c45) |
 | The same 50 closed in one transaction, one signature | [`deb00e40…a771`](https://stellar.expert/explorer/testnet/tx/deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771) |
+| 5 allowances found by the reader and closed with the transaction it built | [`3a3e2d0b…b8cf`](https://stellar.expert/explorer/testnet/tx/3a3e2d0b0627e0b7e0272d5326d66c9e19b52884230d218c165558b2b45fb8cf) |
 
 The IDs and hashes are also in [`deployments/testnet.json`](deployments/testnet.json).
 
@@ -55,18 +56,51 @@ Measured on Testnet on December 15, 2026 with [`scripts/measure-batch.sh`](scrip
 
 What runs out first is none of these. Every token publishes an `approve` event for each allowance it changes, and one transaction may emit at most 16,384 bytes of events. 100 approvals of native XLM in one transaction came to 16,536 bytes and failed. An asset with a long code publishes a larger event, so the contract accepts 50 items per call and Lapse splits a longer list into several calls. Simulation does not enforce the event limit, which is why the contract does.
 
+## How it finds allowances without an indexer
+
+The RPC keeps events for about seven days, but an allowance can stay open for months, so reading `approve` events alone misses the old ones. Lapse does two things instead:
+
+1. It keeps a **registry** of every (token, spender) pair seen in `approve` events. The registry only says which spenders exist.
+2. For an account, it reads each candidate allowance from **current ledger state**. A Stellar Asset Contract stores an allowance as a temporary entry under `[Symbol("Allowance"), { from, spender }]`, holding the amount and the expiry ledger, and `getLedgerEntries` returns up to 200 of them per request. Tokens deployed from Wasm are asked through their `allowance` function.
+
+So an allowance granted months ago is found as long as its spender has been seen once by anyone. What Lapse cannot find is an allowance to a spender that never appears in the registry or in the account's own recent events.
+
 ## How to run
 
-Requirements: [Rust](https://www.rust-lang.org/tools/install) with the `wasm32v1-none` target and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli/install-cli) 30 or newer.
+Requirements: [Node.js](https://nodejs.org) 22.12 or newer with [pnpm](https://pnpm.io) 10, and for the contracts [Rust](https://www.rust-lang.org/tools/install) with the `wasm32v1-none` target and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli/install-cli) 30 or newer.
 
 ```sh
 git clone https://github.com/big14way/lapse.git
 cd lapse
+pnpm install
+pnpm build
+pnpm test                 # TypeScript unit tests, no network needed
+```
+
+List the open allowances of any account:
+
+```sh
+node packages/core/dist/cli.js allowances <G… or C… address> --network testnet
+node packages/core/dist/cli.js allowances <G… or C… address> --network mainnet
+```
+
+Close all of them on Testnet with a key held by the Stellar CLI (`stellar keys generate me --network testnet --fund`):
+
+```sh
+ME=$(stellar keys address me)
+node packages/core/dist/cli.js revoke $ME --network testnet \
+  | stellar tx sign --sign-with-key me --network testnet \
+  | stellar tx send --network testnet
+```
+
+The contracts:
+
+```sh
 cargo test                # contract tests
 stellar contract build    # builds target/wasm32v1-none/release/*.wasm
 ```
 
-To repeat the Testnet measurement with your own account (`stellar keys generate me --network testnet --fund`):
+To open allowances on Testnet for yourself and repeat the batch measurement:
 
 ```sh
 SEED=CAVDNBQZ6CK4S6R3QZRWXXNJZSH62BNSV5T3DQA37T6PVDLMDTZF4T7E
