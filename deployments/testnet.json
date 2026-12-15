@@ -11,6 +11,10 @@
     "demoSeed": {
       "id": "CAVDNBQZ6CK4S6R3QZRWXXNJZSH62BNSV5T3DQA37T6PVDLMDTZF4T7E",
       "wasmHash": "93e14283a52a44d7d938b65ff44a0eed07e358f67c932a4630868129cf77df90"
+    },
+    "mldsaAccount": {
+      "wasmHash": "cb39b879f11f10b175f299bdcb38b4645b7c56df97f81ea01381fc400a29de8c",
+      "testInstance": "CCJYGPODBIPZHPTJWHIPGU6IQE5FBSCQQ7CHB5CBIYEAVWGT575DV33Z"
     }
   },
   "transactions": {
@@ -18,6 +22,11 @@
     "close50Allowances": "deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771",
     "readerClose5Allowances": "3a3e2d0b0627e0b7e0272d5326d66c9e19b52884230d218c165558b2b45fb8cf",
     "webApiOpen6DemoAllowances": "ba17a0c38acea6b916a279434093a1b79d67221a30d480055cef2c32b7fac6b9",
-    "webApiClose6Allowances": "e0ff4958ed8ad4b64e94e76f49f88c425f18c3de5fbf5444cd963640bc84b592"
+    "webApiClose6Allowances": "e0ff4958ed8ad4b64e94e76f49f88c425f18c3de5fbf5444cd963640bc84b592",
+    "mldsaAccountUploadCode": "d9d60b3e1a701d84f9aec6367f6debdc45067f2d7282d505ff426e95f4e71216",
+    "mldsaAccountCreate": "3bf06bd133026d2c2c9540bc3f17777820e44f6d061cac45d4d7e2ff22d0122e",
+    "mldsaAccountFund100Xlm": "64d25f4b758c87c72693389fb65a074a54647695ad037e65a53b9335ff599936",
+    "mldsaAccountOpen6Allowances": "7ac898aa77b76299363292b3e33a7ba57fcfec7cc876ecbfdd383b2285c12e4b",
+    "mldsaAccountClose6Allowances": "390ea1771fbc256e4cdfbf92cdcf7e2191ed7405f23ba98495e9b577502692db"
   }
 }

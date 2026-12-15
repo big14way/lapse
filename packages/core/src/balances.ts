@@ -49,8 +49,8 @@ function balanceKey(address: string, token: TokenInfo, asset: Asset): xdr.Ledger
 
 /**
  * Reads balances of Stellar Asset Contract tokens straight from ledger state,
- * in the token's smallest unit. Holdings of other tokens, and holdings with no
- * balance entry, are left out of the result.
+ * in the token's smallest unit. A holding with no balance entry is zero.
+ * Holdings of other tokens are left out of the result.
  *
  * For the native asset this is the whole account balance, reserves included.
  */
@@ -84,6 +84,10 @@ export async function readBalances(
         const value = scValToNative(entry.val.contractData.val) as { amount?: unknown };
         if (typeof value.amount === "bigint") balances.set(holdingKey(holding), value.amount);
       }
+    }
+    // No entry in the ledger means the holder has none of the token.
+    for (const { holding } of group) {
+      if (!balances.has(holdingKey(holding))) balances.set(holdingKey(holding), 0n);
     }
   }
   return balances;

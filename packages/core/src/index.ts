@@ -1,4 +1,6 @@
+export * from "./account.js";
 export * from "./allowances.js";
+export * from "./authorize.js";
 export * from "./balances.js";
 export * from "./census.js";
 export * from "./demo.js";
@@ -6,6 +8,7 @@ export * from "./events.js";
 export * from "./find.js";
 export * from "./inspect.js";
 export * from "./keys.js";
+export * from "./mldsa.js";
 export * from "./networks.js";
 export * from "./pace.js";
 export * from "./registry.js";

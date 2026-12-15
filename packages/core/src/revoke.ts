@@ -47,30 +47,16 @@ export function planRevoke(network: NetworkConfig, items: readonly Pair[]): Pair
 }
 
 /**
- * Builds the unsigned transactions that set the given allowances of `owner`
- * to zero, ready for a wallet to sign in order.
- *
- * `owner` must be an ordinary account (a `G…` address): it is the source of
- * the transactions, so its signature on each one also authorizes the calls.
+ * The contract calls that set the given allowances of `owner` to zero, one
+ * per group of `planRevoke`, with how many allowances each closes.
  */
-export async function buildRevokeTransactions(
-  server: rpc.Server,
+export function revokeOperations(
   network: NetworkConfig,
   owner: string,
   items: readonly Pair[],
-): Promise<Transaction[]> {
-  if (!owner.startsWith("G")) {
-    throw new Error("Revoking needs an ordinary account (a G… address) as the owner.");
-  }
-  const groups = planRevoke(network, items);
-  if (groups.length === 0) return [];
-
+): { operation: xdr.Operation; count: number }[] {
   const from = Address.fromString(owner).toScVal();
-  // One Account object for all of them: each build() moves its sequence number on by one.
-  const account = await server.getAccount(owner);
-  const transactions: Transaction[] = [];
-
-  for (const group of groups) {
+  return planRevoke(network, items).map((group) => {
     const [only] = group;
     const operation =
       group.length === 1 && only
@@ -86,7 +72,36 @@ export async function buildRevokeTransactions(
             from,
             xdr.ScVal.scvVec(group.map(itemToScVal)),
           );
+    return { operation, count: group.length };
+  });
+}
 
+/**
+ * Builds the unsigned transactions that set the given allowances of `owner`
+ * to zero, ready for a wallet to sign in order.
+ *
+ * `owner` must be an ordinary account (a `G…` address): it is the source of
+ * the transactions, so its signature on each one also authorizes the calls.
+ * For a contract account, pass each of `revokeOperations` to
+ * `prepareOwnerCall` instead.
+ */
+export async function buildRevokeTransactions(
+  server: rpc.Server,
+  network: NetworkConfig,
+  owner: string,
+  items: readonly Pair[],
+): Promise<Transaction[]> {
+  if (!owner.startsWith("G")) {
+    throw new Error("Revoking needs an ordinary account (a G… address) as the owner.");
+  }
+  const calls = revokeOperations(network, owner, items);
+  if (calls.length === 0) return [];
+
+  // One Account object for all of them: each build() moves its sequence number on by one.
+  const account = await server.getAccount(owner);
+  const transactions: Transaction[] = [];
+
+  for (const { operation } of calls) {
     const draft = new TransactionBuilder(account, {
       fee: BASE_FEE,
       networkPassphrase: network.passphrase,

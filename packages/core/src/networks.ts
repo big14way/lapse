@@ -9,6 +9,8 @@ export interface NetworkConfig {
   batchRevokeId: string | null;
   /** The demo-seed helper contract. Testnet only. */
   demoSeedId: string | null;
+  /** Hash of the uploaded ML-DSA account code, hex, or null where it is not uploaded. */
+  mlDsaAccountWasmHash: string | null;
 }
 
 export const NETWORKS: Record<NetworkName, NetworkConfig> = {
@@ -18,6 +20,7 @@ export const NETWORKS: Record<NetworkName, NetworkConfig> = {
     rpcUrl: "https://soroban-testnet.stellar.org",
     batchRevokeId: "CCWYQXL3VFOD6ZS2UR22BMXEZ2EFLJ7DXKGXSD25CRGWVZGYOHSMWJVL",
     demoSeedId: "CAVDNBQZ6CK4S6R3QZRWXXNJZSH62BNSV5T3DQA37T6PVDLMDTZF4T7E",
+    mlDsaAccountWasmHash: "cb39b879f11f10b175f299bdcb38b4645b7c56df97f81ea01381fc400a29de8c",
   },
   mainnet: {
     name: "mainnet",
@@ -25,6 +28,7 @@ export const NETWORKS: Record<NetworkName, NetworkConfig> = {
     rpcUrl: "https://mainnet.sorobanrpc.com",
     batchRevokeId: null,
     demoSeedId: null,
+    mlDsaAccountWasmHash: null,
   },
 };
 

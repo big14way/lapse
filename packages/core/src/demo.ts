@@ -57,35 +57,46 @@ export function grantToScVal(grant: DemoGrant): xdr.ScVal {
   ]);
 }
 
+/** The contract call that opens `grants` for `owner` through the demo-seed contract. */
+export function demoOperation(
+  network: NetworkConfig,
+  owner: string,
+  grants: readonly DemoGrant[],
+): xdr.Operation {
+  if (network.demoSeedId === null) {
+    throw new Error(`The demo is not available on ${network.name}.`);
+  }
+  return new Contract(network.demoSeedId).call(
+    "open",
+    Address.fromString(owner).toScVal(),
+    xdr.ScVal.scvVec(grants.map(grantToScVal)),
+  );
+}
+
 /**
  * Builds the unsigned transaction that opens the demo allowances for `owner`
  * in one call, on a network where the demo-seed contract is deployed.
+ *
+ * `owner` must be an ordinary account. For a contract account, pass
+ * `demoOperation` to `prepareOwnerCall` instead.
  */
 export async function buildDemoTransaction(
   server: rpc.Server,
   network: NetworkConfig,
   owner: string,
 ): Promise<{ transaction: Transaction; grants: DemoGrant[] }> {
-  if (network.demoSeedId === null) {
-    throw new Error(`The demo is not available on ${network.name}.`);
-  }
   if (!owner.startsWith("G")) {
     throw new Error("The demo needs an ordinary account (a G… address).");
   }
   const { sequence } = await server.getLatestLedger();
   const grants = demoGrants(network, sequence);
+  const operation = demoOperation(network, owner, grants);
   const account = await server.getAccount(owner);
   const draft = new TransactionBuilder(account, {
     fee: BASE_FEE,
     networkPassphrase: network.passphrase,
   })
-    .addOperation(
-      new Contract(network.demoSeedId).call(
-        "open",
-        Address.fromString(owner).toScVal(),
-        xdr.ScVal.scvVec(grants.map(grantToScVal)),
-      ),
-    )
+    .addOperation(operation)
     .setTimeout(300)
     .build();
   return { transaction: await server.prepareTransaction(draft), grants };
