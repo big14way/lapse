@@ -18,6 +18,8 @@ export interface ScanOptions {
   onProgress?: (reachedLedger: number, eventsSoFar: number) => void;
   /** Stops the scan after this many requests. Defaults to 5,000. */
   maxRequests?: number;
+  /** How many times one request is tried before the scan gives up. Defaults to 5. */
+  attempts?: number;
 }
 
 /**
@@ -77,6 +79,18 @@ export function cursorLedger(cursor: string): number {
   return Number(BigInt(toid) >> 32n);
 }
 
+/** Runs a request, trying again with a growing pause when the connection fails. */
+async function withRetries<T>(attempts: number, request: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await request();
+    } catch (error) {
+      if (attempt >= attempts) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+    }
+  }
+}
+
 /**
  * Reads every `approve` event in a ledger range, oldest first.
  *
@@ -99,10 +113,12 @@ export async function* scanApproveEvents(
   let seen = 0;
 
   for (let request = 0; request < maxRequests; request++) {
-    const page: rpc.Api.GetEventsResponse = await server.getEvents(
-      cursor === null
-        ? { filters, startLedger: options.startLedger, limit: PAGE_SIZE }
-        : { filters, cursor, limit: PAGE_SIZE },
+    const page = await withRetries(options.attempts ?? 5, () =>
+      server.getEvents(
+        cursor === null
+          ? { filters, startLedger: options.startLedger, limit: PAGE_SIZE }
+          : { filters, cursor, limit: PAGE_SIZE },
+      ),
     );
     endLedger ??= page.latestLedger;
 

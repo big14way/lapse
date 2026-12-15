@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -22,9 +22,11 @@ const USAGE = `Usage:
       or with the Stellar CLI:
         lapse revoke <address> | stellar tx sign --sign-with-key <key> | stellar tx send
 
-  lapse scan [--network testnet|mainnet] [--registry <file>] [--from <ledger>]
+  lapse scan [--network testnet|mainnet] [--registry <file>] [--from <ledger>] [--events <file>]
       Reads approve events from the RPC's event window and adds the
-      (token, spender) pairs it finds to the registry file.
+      (token, spender) pairs it finds to the registry file. With --events,
+      every approval is also appended to that file, one JSON object per line,
+      and an interrupted scan picks up where the file ends.
 `;
 
 const dataDir = resolve(dirname(fileURLToPath(import.meta.url)), "..", "data");
@@ -40,6 +42,22 @@ function loadRegistry(path: string, network: NetworkName): Registry {
   return registry;
 }
 
+/** JSON has no big integers, so amounts are written as strings. */
+const plain = (_key: string, value: unknown): unknown =>
+  typeof value === "bigint" ? value.toString() : value;
+
+/** Reads approvals saved by an earlier scan, one JSON object per line. */
+function loadEvents(path: string): ApproveEvent[] {
+  if (!existsSync(path)) return [];
+  return readFileSync(path, "utf8")
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => {
+      const event = JSON.parse(line) as Omit<ApproveEvent, "amount"> & { amount: string };
+      return { ...event, amount: BigInt(event.amount) };
+    });
+}
+
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -47,6 +65,7 @@ async function main(): Promise<void> {
       network: { type: "string", default: "testnet" },
       registry: { type: "string" },
       from: { type: "string" },
+      events: { type: "string" },
       json: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -69,8 +88,6 @@ async function main(): Promise<void> {
     const found = await findAllowances(server, network, address, registry);
 
     if (values.json) {
-      const plain = (_key: string, value: unknown): unknown =>
-        typeof value === "bigint" ? value.toString() : value;
       process.stdout.write(`${JSON.stringify(found.allowances, plain, 2)}\n`);
       return;
     }
@@ -108,26 +125,38 @@ async function main(): Promise<void> {
   if (command === "scan") {
     const registry = loadRegistry(registryPath, network.name);
     const health = await server.getHealth();
-    const fromLedger = Math.max(
-      values.from ? Number(values.from) : (registry.toLedger ?? 0) + 1,
-      health.oldestLedger + 20,
-    );
+    const eventsPath = values.events ? resolve(values.events) : null;
+    const events: ApproveEvent[] = eventsPath ? loadEvents(eventsPath) : [];
+    const known = new Set(events.map((event) => event.id));
+    const resumeFrom = events.reduce((max, event) => Math.max(max, event.ledger), 0);
+
+    const firstLedger = values.from ? Number(values.from) : (registry.toLedger ?? 0) + 1;
+    const windowStart = health.oldestLedger + 20;
+    const rangeStart = Math.max(firstLedger, windowStart);
+    // Re-read the last saved ledger: it may have been only partly written.
+    const fromLedger = Math.max(rangeStart, resumeFrom);
     const toLedger = health.latestLedger;
-    const events: ApproveEvent[] = [];
+    if (resumeFrom > 0) console.error(`resuming at ledger ${fromLedger} with ${events.length} saved`);
+
     for await (const event of scanApproveEvents(server, {
       startLedger: fromLedger,
       endLedger: toLedger,
       onProgress: (reached, seen) =>
-        process.stderr.write(`\r  ledger ${reached} of ${toLedger}, ${seen} approvals`),
+        process.stderr.write(`\r  ledger ${reached} of ${toLedger}, ${seen} approvals read`),
     })) {
+      if (known.has(event.id)) continue;
+      known.add(event.id);
       events.push(event);
+      if (eventsPath) appendFileSync(eventsPath, `${JSON.stringify(event, plain)}\n`);
     }
     process.stderr.write("\n");
-    const merged = mergeEvents(registry, events, { fromLedger, toLedger });
+
+    const covered = { fromLedger: Math.min(rangeStart, events[0]?.ledger ?? rangeStart), toLedger };
+    const merged = mergeEvents(registry, events, covered);
     mkdirSync(dirname(registryPath), { recursive: true });
     writeFileSync(registryPath, `${JSON.stringify(merged, null, 2)}\n`);
     console.log(
-      `${events.length} approvals in ledgers ${fromLedger}–${toLedger}; ` +
+      `${events.length} approvals in ledgers ${covered.fromLedger}–${toLedger}; ` +
         `registry now holds ${merged.entries.length} (token, spender) pairs: ${registryPath}`,
     );
     return;

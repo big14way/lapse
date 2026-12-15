@@ -14,3 +14,6 @@ dist
 !.env.example
 
 .DS_Store
+
+# Raw approve events saved by `lapse scan --events`; rebuilt from the network
+packages/core/data/*.jsonl
