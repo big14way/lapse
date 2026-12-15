@@ -9,18 +9,30 @@ export interface SpenderInfo {
   functions: string[] | null;
   /**
    * The function through which the contract's code can be replaced, when its
-   * interface has one. Null means no such function was found by name. It does
-   * not prove the contract cannot change.
+   * interface has one. Null means no such function was found. It does not
+   * prove the contract cannot change.
    */
   upgradeFunction: string | null;
 }
 
-/** Function names contracts commonly use to replace their own code. */
-const UPGRADE_NAME = /^(upgrade|update)(_wasm|_contract|_code)?$|^set_wasm(_hash)?$/;
+/** A public function of a contract, as far as the upgrade check needs it. */
+export interface FunctionShape {
+  name: string;
+  /** True when one of its arguments is 32 bytes long, the shape of a Wasm hash. */
+  takesHash: boolean;
+}
 
-/** Picks the function that replaces a contract's code out of its function names. */
-export function findUpgradeFunction(functions: readonly string[]): string | null {
-  return functions.find((name) => UPGRADE_NAME.test(name)) ?? null;
+/** Names contracts give the function that replaces their own code. */
+const UPGRADE_NAME = /upgrade|update|wasm|migrate|set_code/;
+
+/**
+ * Picks the function that replaces a contract's code: one named like an
+ * upgrade that also takes a 32-byte argument, which is how the new code's
+ * hash is passed. The name alone is not enough (`update` may update a price),
+ * and neither is the argument (a 32-byte value may be a salt or a key).
+ */
+export function findUpgradeFunction(functions: readonly FunctionShape[]): string | null {
+  return functions.find((fn) => fn.takesHash && UPGRADE_NAME.test(fn.name))?.name ?? null;
 }
 
 /**
@@ -35,12 +47,22 @@ export async function readSpender(server: rpc.Server, id: string): Promise<Spend
   }
   try {
     const wasm = await server.getContractWasmByContractId(id);
-    const functions = contract.Spec.fromWasm(wasm)
+    const shapes: FunctionShape[] = contract.Spec.fromWasm(wasm)
       .funcs()
-      .map((fn) => fn.name.toString())
-      .filter((name) => !name.startsWith("__"))
-      .sort();
-    return { id, kind: "contract", functions, upgradeFunction: findUpgradeFunction(functions) };
+      .map((fn) => ({
+        name: fn.name.toString(),
+        takesHash: fn.inputs.some(
+          (input) => input.type.type === "scSpecTypeBytesN" && input.type.bytesN.n === 32,
+        ),
+      }))
+      .filter((fn) => !fn.name.startsWith("__"))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return {
+      id,
+      kind: "contract",
+      functions: shapes.map((fn) => fn.name),
+      upgradeFunction: findUpgradeFunction(shapes),
+    };
   } catch {
     // A Stellar Asset Contract or an unreadable Wasm: the interface is unknown.
     return { id, kind: "contract", functions: null, upgradeFunction: null };
