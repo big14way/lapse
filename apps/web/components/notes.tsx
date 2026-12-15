@@ -7,7 +7,7 @@ const c = CENSUS;
 const rows = [
   {
     slot: "notes-contract",
-    alt: "Blue network cables fanning out of a switch",
+    alt: "Three keys on a ring",
     kind: "Contract",
     where: "README",
     title: "Why closing many allowances needs a contract",

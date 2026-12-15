@@ -69,7 +69,7 @@ export function Bento() {
           </div>
 
           <div className="relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-3xl bg-line p-4">
-            <Photo slot="bento-events" alt="Strands of lit optical fibre" grayscale />
+            <Photo slot="bento-events" alt="A stack of loose printed pages, seen from the side" grayscale />
             <Chip className="relative w-fit">{n(CENSUS.approvals)} approvals read</Chip>
           </div>
 
@@ -96,7 +96,7 @@ export function Bento() {
           </div>
 
           <div className="relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-3xl bg-line p-4 md:col-span-2">
-            <Photo slot="bento-tests" alt="A row of drive bays with green lights" grayscale />
+            <Photo slot="bento-tests" alt="A caliper with inch and millimetre scales" grayscale />
             <Chip className="relative w-fit">MIT licence · tests run in CI on every push</Chip>
           </div>
         </Reveal>

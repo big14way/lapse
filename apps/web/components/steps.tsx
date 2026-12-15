@@ -11,7 +11,7 @@ const STEPS = [
     name: "Paste",
     icon: ClipboardPaste,
     slot: "step-paste",
-    alt: "Rows of numbered network ports with cables",
+    alt: "A row of numbered mailboxes on a post",
     title: "Any address, no wallet needed",
     body: "Paste a G… or C… address. Lapse only reads at this point, so you can check any account, not just your own.",
     metric: "0",
