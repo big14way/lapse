@@ -21,6 +21,14 @@ Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the
 
 No theft through an allowance is known on Stellar. Lapse is for seeing what you have agreed to and closing what you no longer want.
 
+## Why it is needed
+
+- **An allowance can be granted without being shown.** Freighter, the Stellar Development Foundation's wallet, has an issue open since August 2026 that says allowance grants are "rendered nowhere" on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), raised from a security report). After signing, no wallet screen lists what is still open.
+- **Closing them is slow.** One contract call fits in a Stellar transaction, so an account with six open allowances signs six times to close them.
+- **Other chains already have this tool.** On Ethereum and other EVM chains, [revoke.cash](https://revoke.cash) lists and closes allowances. Lapse is that idea for Stellar. Before building I searched GitHub, the Stellar ecosystem project list and the web for one on Stellar and found none. What is specific to Stellar: an allowance ends at a ledger, so Lapse shows the date; closing many needs the batch contract; and the list is read from ledger state without an indexer.
+
+What is not shown yet: that account holders will use it. Lapse has no users so far, and in the census week only 270 of 36,121 approvals closed an allowance.
+
 ## Status
 
 This repository is being built during the hackathon. What exists today:
@@ -180,7 +188,7 @@ scripts/measure-batch.sh revoke $BATCH me spenders.txt 50     # closes them in o
 
 ## Work done before the hackathon
 
-No code in this repository was written before the submission period opened on December 14, 2026. Before that date I chose the idea and, on December 11, ran a one-off script that sampled `approve` events on Mainnet to check that open allowances are common enough to matter. That script and its output are not in this repository. Every number this README quotes comes from the census command in this repository, run during the hackathon. The December 11 sample turned out to be skewed by a single trading bot, and none of its figures are used.
+No code in this repository was written before the submission period opened on December 14, 2026. Before that date I chose the idea and, on December 11, ran a one-off script that sampled `approve` events on Mainnet to check that open allowances are common enough to matter. I also searched for an existing tool that lists or closes allowances on Stellar. That script and its output are not in this repository. Every number this README quotes comes from the census command in this repository, run during the hackathon. The December 11 sample turned out to be skewed by a single trading bot, and none of its figures are used.
 
 ## Credits
 
