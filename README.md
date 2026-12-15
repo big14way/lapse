@@ -10,12 +10,12 @@ Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hac
 
 From the census in [`CENSUS.md`](CENSUS.md), run on 2026-12-15 over the 7 days of events the RPC keeps:
 
-- **8,593 accounts** granted an allowance in that week, to 48 spender contracts on 24 tokens. 270 of the 36,121 approvals (0.7%) were someone closing one.
-- **8,358 allowances are open right now**, checked one by one against ledger state, across 8,333 owners.
-- **2,033,270 USDC is within a spender's reach**: for each owner, the balance or the allowance, whichever is smaller. 6,122 owners hold USDC that a spender could take today.
+- **8,593 accounts** granted an allowance in that week, to 48 spenders on 24 tokens. 270 of the 36,121 approvals (0.7%) were someone closing one.
+- **8,359 allowances are open right now**, checked one by one against ledger state, across 8,334 owners.
+- **2,034,467 USDC is within a spender's reach**: for each owner, the balance or the allowance, whichever is smaller. 6,119 owners hold USDC that a spender could take today.
 - 39 open allowances have no limit at all.
 
-Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 153 allowances, 39 of them unlimited. That largest spender's code can be replaced (its interface has an `upgrade` function that takes a new Wasm hash), so the permission those accounts gave is a permission to whatever that contract becomes.
+Read those totals with one thing in mind: 8,205 of the 8,334 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 154 allowances, 39 of them unlimited. The census also read the code interface of every spender. 11 of the 45 spender contracts have a function that replaces their own code, and those 11 hold **8,313 of the 8,359 open allowances**. An allowance is given to an address, not to the code that runs there today, so these are permissions to whatever those contracts become. Lapse marks them.
 
 No theft through an allowance is known on Stellar. Lapse is for seeing what you have agreed to and closing what you no longer want.
 
@@ -28,7 +28,7 @@ This repository is being built during the hackathon. What exists today:
 | `contracts/batch-revoke`: closes up to 50 allowances in one call | Deployed on Testnet, with tests |
 | `contracts/demo-seed`: Testnet helper that opens allowances to close | Deployed on Testnet, with tests |
 | `packages/core`: finds an account's open allowances and builds the transactions that close them | Working on Testnet, with tests and a command-line tool |
-| Web app | Not yet |
+| `apps/web`: the web app | The API works on Testnet and Mainnet (read allowances, build the closing and demo transactions, submit). The interface is not built yet |
 | Mainnet census of open allowances | Done: [`CENSUS.md`](CENSUS.md), reproducible with `lapse census` |
 
 This table is updated as parts land.
@@ -42,6 +42,8 @@ This table is updated as parts land.
 | 50 allowances opened in one transaction | [`91b4626e…2c45`](https://stellar.expert/explorer/testnet/tx/91b4626ecd069218c5412c86abb00ab3fd5868ebcbf34c9d2e9020333f2e2c45) |
 | The same 50 closed in one transaction, one signature | [`deb00e40…a771`](https://stellar.expert/explorer/testnet/tx/deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771) |
 | 5 allowances found by the reader and closed with the transaction it built | [`3a3e2d0b…b8cf`](https://stellar.expert/explorer/testnet/tx/3a3e2d0b0627e0b7e0272d5326d66c9e19b52884230d218c165558b2b45fb8cf) |
+| 6 demo allowances opened through the web app's API | [`ba17a0c3…c6b9`](https://stellar.expert/explorer/testnet/tx/ba17a0c38acea6b916a279434093a1b79d67221a30d480055cef2c32b7fac6b9) |
+| The same 6 found and closed through the API, one signature | [`e0ff4958…b592`](https://stellar.expert/explorer/testnet/tx/e0ff4958ed8ad4b64e94e76f49f88c425f18c3de5fbf5444cd963640bc84b592) |
 
 The IDs and hashes are also in [`deployments/testnet.json`](deployments/testnet.json).
 
@@ -104,6 +106,21 @@ ME=$(stellar keys address me)
 node packages/core/dist/cli.js revoke $ME --network testnet \
   | stellar tx sign --sign-with-key me --network testnet \
   | stellar tx send --network testnet
+```
+
+Repeat the Mainnet census (it reads a week of events, so allow several minutes):
+
+```sh
+node packages/core/dist/cli.js scan --network mainnet --events approvals.jsonl   # the week's approvals and the spender registry
+node packages/core/dist/cli.js spenders --network mainnet                        # which spenders can replace their code
+node packages/core/dist/cli.js census --network mainnet --events approvals.jsonl # checks ledger state, writes CENSUS.md
+```
+
+The web app's API, locally:
+
+```sh
+pnpm --filter @lapse/web dev
+curl "http://localhost:3000/api/allowances?address=<address>&network=mainnet"
 ```
 
 The contracts:

@@ -15,6 +15,9 @@
   },
   "transactions": {
     "open50Allowances": "91b4626ecd069218c5412c86abb00ab3fd5868ebcbf34c9d2e9020333f2e2c45",
-    "close50Allowances": "deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771"
+    "close50Allowances": "deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771",
+    "readerClose5Allowances": "3a3e2d0b0627e0b7e0272d5326d66c9e19b52884230d218c165558b2b45fb8cf",
+    "webApiOpen6DemoAllowances": "ba17a0c38acea6b916a279434093a1b79d67221a30d480055cef2c32b7fac6b9",
+    "webApiClose6Allowances": "e0ff4958ed8ad4b64e94e76f49f88c425f18c3de5fbf5444cd963640bc84b592"
   }
 }
