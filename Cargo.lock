@@ -1200,6 +1200,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "mldsa-account"
+version = "0.1.0"
+dependencies = [
+ "ml-dsa",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "module-lattice"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
