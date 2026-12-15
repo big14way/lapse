@@ -23,7 +23,7 @@ No theft through an allowance is known on Stellar. Lapse is for seeing what you 
 
 ## Why it is needed
 
-- **An allowance can be granted without being shown.** Freighter, the Stellar Development Foundation's wallet, has an issue open since August 2026 that says allowance grants are "rendered nowhere" on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), raised from a security report). After signing, no wallet screen lists what is still open.
+- **An allowance can be granted without being shown.** Freighter, the Stellar Development Foundation's wallet, has an issue open since August 2026 that says allowance grants are "rendered nowhere" on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), raised from a security report). After signing, I found no wallet screen that lists what is still open.
 - **Closing them is slow.** One contract call fits in a Stellar transaction, so an account with six open allowances signs six times to close them.
 - **Other chains already have this tool.** On Ethereum and other EVM chains, [revoke.cash](https://revoke.cash) lists and closes allowances. Lapse is that idea for Stellar. Before building I searched GitHub, the Stellar ecosystem project list and the web for one on Stellar and found none. What is specific to Stellar: an allowance ends at a ledger, so Lapse shows the date; closing many needs the batch contract; and the list is read from ledger state without an indexer.
 
