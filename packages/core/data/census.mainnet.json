@@ -1,7 +1,7 @@
 {
   "network": "mainnet",
-  "generatedAt": "2026-12-15T16:56:51.879Z",
-  "verifiedAtLedger": 66012491,
+  "generatedAt": "2026-12-15T17:23:12.067Z",
+  "verifiedAtLedger": 66012806,
   "summary": {
     "fromLedger": 65891458,
     "toLedger": 66012397,
@@ -295,8 +295,8 @@
   "checked": 8512,
   "notChecked": 2,
   "open": {
-    "allowances": 8358,
-    "accounts": 8333,
+    "allowances": 8359,
+    "accounts": 8334,
     "spenders": [
       {
         "spender": "CCZD3AOPOWAABLQCNAUXSDOBAQODUIUEGX36SGQPK6YQD3CQGTYVN6QT",
@@ -306,8 +306,8 @@
       },
       {
         "spender": "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL",
-        "allowances": 68,
-        "owners": 68,
+        "allowances": 69,
+        "owners": 69,
         "unlimited": 0
       },
       {
@@ -493,10 +493,10 @@
         "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
         "label": "USDC",
         "decimals": 7,
-        "allowances": 8322,
-        "accounts": 8313,
-        "accountsAtRisk": 6122,
-        "reachable": "20332708550612"
+        "allowances": 8323,
+        "accounts": 8314,
+        "accountsAtRisk": 6119,
+        "reachable": "20344676450612"
       },
       {
         "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
@@ -505,7 +505,7 @@
         "allowances": 17,
         "accounts": 17,
         "accountsAtRisk": 17,
-        "reachable": "17096703823"
+        "reachable": "17115226058"
       },
       {
         "token": "CCBNWP5L7ZSXA3DBWCMFAVKFVRW3ZHWO7B5J557W42O64DDZNPJP7VDS",
@@ -514,7 +514,7 @@
         "allowances": 5,
         "accounts": 4,
         "accountsAtRisk": 4,
-        "reachable": "2748897603750"
+        "reachable": "2735582069266"
       },
       {
         "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
@@ -523,7 +523,7 @@
         "allowances": 2,
         "accounts": 2,
         "accountsAtRisk": 1,
-        "reachable": "3908454962452"
+        "reachable": "3894002335940"
       },
       {
         "token": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
@@ -550,7 +550,7 @@
         "allowances": 1,
         "accounts": 1,
         "accountsAtRisk": 1,
-        "reachable": "772693577"
+        "reachable": "771580867"
       },
       {
         "token": "CBLLEW7HD2RWATVSMLAGWM4G3WCHSHDJ25ALP4DI6LULV5TU35N2CIZA",
@@ -559,7 +559,7 @@
         "allowances": 1,
         "accounts": 1,
         "accountsAtRisk": 1,
-        "reachable": "31155815084"
+        "reachable": "31174045711"
       },
       {
         "token": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
@@ -625,5 +625,12 @@
         "reachable": "0"
       }
     ]
+  },
+  "spenderSurvey": {
+    "contracts": 45,
+    "read": 45,
+    "accounts": 3,
+    "upgradeable": 11,
+    "openHeldByUpgradeable": 8313
   }
 }
