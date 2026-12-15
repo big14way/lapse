@@ -51,5 +51,11 @@ export async function findAllowances(
   );
 
   const report = await readAllowances(server, network, owner, pairs, tokens);
-  return { ...report, tokens, recentApprovals };
+  // With nothing to check, no entry was read, so the ledger comes from the health call.
+  return {
+    ...report,
+    latestLedger: report.latestLedger || health.latestLedger,
+    tokens,
+    recentApprovals,
+  };
 }
