@@ -53,8 +53,8 @@ const STEPS = [
 export function Steps() {
   const [open, setOpen] = useState(0);
   return (
-    <section id="how" data-nav="dark" className="bg-ink px-6 py-[200px] text-white">
-      <Reveal className="mx-auto flex max-w-[1200px] flex-col gap-14">
+    <section id="how" data-nav="dark" className="bg-ink px-6 pb-[151px] pt-[200px] text-white">
+      <Reveal className="mx-auto flex max-w-[1200px] flex-col gap-[105px]">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-[640px] flex-col gap-4">
             <p className="t-eyebrow !normal-case !tracking-normal !text-lime">004 — HOW IT WORKS</p>
@@ -80,7 +80,8 @@ export function Steps() {
                 transition={{ duration: 0.7, ease: EASE }}
                 className="relative flex min-h-[150px] flex-col overflow-hidden rounded-3xl p-6 text-left"
                 style={{
-                  flex: isOpen ? "714 1 0%" : "150 1 0%",
+                  // Grow shares come after each panel's own 48px of padding: 714 and 150 wide in all.
+                  flex: isOpen ? "666 1 0%" : "102 1 0%",
                   background: isOpen ? "var(--violet)" : "var(--night-2)",
                 }}
               >

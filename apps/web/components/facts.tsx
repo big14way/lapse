@@ -70,9 +70,12 @@ export function Facts() {
   const fact = FACTS[active]!;
 
   return (
-    <section className="bg-canvas px-6 pb-28 pt-8">
+    <section className="bg-canvas px-6 pb-28 pt-[100px]">
       <Reveal className="mx-auto flex max-w-[1200px] flex-col gap-10">
-        <h2 className="t-title mx-auto max-w-[760px] text-center">Four facts about every allowance.</h2>
+        <div className="flex flex-col items-center gap-4">
+          <p className="t-eyebrow !normal-case !tracking-normal">003 — WHAT IT SHOWS</p>
+          <h2 className="t-title mx-auto max-w-[760px] text-center">Four facts about every allowance.</h2>
+        </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {FACTS.map((item, i) => (

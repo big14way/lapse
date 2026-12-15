@@ -192,8 +192,8 @@ export function Hero() {
         </Reveal>
       </div>
 
-      {/* 1421px of travel on a wide screen: the window pins at 110px while the page moves under it. */}
-      <div ref={stage} className="relative mt-14 lg:h-[1421px]">
+      {/* One screen plus 559px on a wide screen: the window pins at 110px while the page moves under it. */}
+      <div ref={stage} className="relative mt-14 lg:h-[calc(100vh+559px)]">
         <div className="lg:sticky lg:top-[110px]" style={{ perspective: 1800 }}>
           <Reveal onLoad delay={0.38} y={40}>
             <motion.div
