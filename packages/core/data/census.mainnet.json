@@ -1,0 +1,629 @@
+{
+  "network": "mainnet",
+  "generatedAt": "2026-12-15T16:56:51.879Z",
+  "verifiedAtLedger": 66012491,
+  "summary": {
+    "fromLedger": 65891458,
+    "toLedger": 66012397,
+    "days": 6.998784722222222,
+    "approvals": 36121,
+    "revocations": 270,
+    "unlimited": 309,
+    "approvers": 8639,
+    "accountApprovers": 8593,
+    "spenders": 48,
+    "tokens": 24,
+    "busiestApprover": {
+      "address": "GDQJ6ZIOEFMEB7P3FXOZ4OWJ2HLACVBHLW2DCJGVXEW56JNXJY3BEOHU",
+      "approvals": 18481
+    },
+    "lifetimes": [
+      {
+        "label": "up to 1 minute",
+        "approvals": 4455
+      },
+      {
+        "label": "up to 1 hour",
+        "approvals": 172
+      },
+      {
+        "label": "up to 1 day",
+        "approvals": 554
+      },
+      {
+        "label": "up to 7 days",
+        "approvals": 3893
+      },
+      {
+        "label": "up to 30 days",
+        "approvals": 8221
+      },
+      {
+        "label": "up to 90 days",
+        "approvals": 7
+      },
+      {
+        "label": "more than 90 days",
+        "approvals": 18549
+      }
+    ],
+    "lifetimeUnknown": 0,
+    "topSpenders": [
+      {
+        "spender": "CCZD3AOPOWAABLQCNAUXSDOBAQODUIUEGX36SGQPK6YQD3CQGTYVN6QT",
+        "approvals": 8206,
+        "accounts": 8205
+      },
+      {
+        "spender": "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL",
+        "approvals": 2574,
+        "accounts": 296
+      },
+      {
+        "spender": "CA5HX3D47PQZWC2E7VWXCKH4534P2NOJEOIXAWU47MI4QV2FQUYY3FLC",
+        "approvals": 567,
+        "accounts": 33
+      },
+      {
+        "spender": "CDQMIKIHKA5UY3FQJ2UDTLNX3GOPD3GPNZWSPTOBVOHEUMQJQXOPC7Y3",
+        "approvals": 500,
+        "accounts": 24
+      },
+      {
+        "spender": "CCZNHHG5CNUBTDZRSCGCKWQSLYMXZA3PXQSKBOSDF7M2O2XPQOZ7DAHE",
+        "approvals": 22,
+        "accounts": 22
+      },
+      {
+        "spender": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+        "approvals": 454,
+        "accounts": 20
+      },
+      {
+        "spender": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+        "approvals": 323,
+        "accounts": 12
+      },
+      {
+        "spender": "CCQQ3LRFCSGOYSSD6S4MGH6RWWYVDHYPJO6KYDJYC2IDZK4OGCK6P6KN",
+        "approvals": 112,
+        "accounts": 9
+      },
+      {
+        "spender": "CDEXKHTLZ24O7OIKNCUMA6I4KFINHOQQAHZ3RNYUH3THVKAFDLOGAXIS",
+        "approvals": 18625,
+        "accounts": 7
+      },
+      {
+        "spender": "CBWY75BGXII7KOCWWRHKCJ5LXOZZGKIBS6SVYJODYOIMWQ5WPRFR3GGV",
+        "approvals": 8,
+        "accounts": 7
+      },
+      {
+        "spender": "CDWTSHMDQO5NOWVBWMBUKBOXXUIWSQZVRWOOS4WIHOA63WEAGH66SG76",
+        "approvals": 8,
+        "accounts": 7
+      },
+      {
+        "spender": "CCM5AWFXC3CBQQHLMVHSBSJRWIWSOZ5XZE2CTHFQGUKLCGQ3VLOUUTEC",
+        "approvals": 6,
+        "accounts": 6
+      },
+      {
+        "spender": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+        "approvals": 8,
+        "accounts": 4
+      },
+      {
+        "spender": "CACSQWCMKG45TUHCQ3LXHOB7YEEJH4W376ZHQPXH2IZ3TE4NJHFZMCY7",
+        "approvals": 13,
+        "accounts": 3
+      },
+      {
+        "spender": "CAIBQWLKC3EMOE7VDKQCJFLDDLEAVBTMF2OG5PDYVBSQGMENC6ZH72DX",
+        "approvals": 8,
+        "accounts": 3
+      },
+      {
+        "spender": "CDOAKNTCQZSBQJY7FFQI7RUURJKY37KYI6GV464H2YHTDJ7DBI27F4J5",
+        "approvals": 5,
+        "accounts": 3
+      },
+      {
+        "spender": "CCNDNFA7LEVUJRYWTSWVAA2ESZAKFO6MYOPI6E5AZT3V2UBP2MNV7QFZ",
+        "approvals": 19,
+        "accounts": 2
+      },
+      {
+        "spender": "CAS3FL6TLZKDGGSISDBWGGPXT3NRR4DYTZD7YOD3HMYO6LTJUVGRVEAM",
+        "approvals": 16,
+        "accounts": 2
+      },
+      {
+        "spender": "CAUTPSQDAJEUV5XEU3EXFVYRGDJLEJGVTFJCFZCSPTDCREAMZ573VF4D",
+        "approvals": 14,
+        "accounts": 2
+      },
+      {
+        "spender": "CAHCUKBPTW5DR5RNXOHCTJD5U76A6EEZXYZAQFRQEEQRXQ3CRUZ6Z3MO",
+        "approvals": 10,
+        "accounts": 2
+      },
+      {
+        "spender": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+        "approvals": 7,
+        "accounts": 2
+      },
+      {
+        "spender": "CB4OBW74NZMJIPEOXZJNK4UO3TWRVJWJOOJJF5X2KEY7UY65XRJLEVJZ",
+        "approvals": 4,
+        "accounts": 2
+      },
+      {
+        "spender": "CDFYI7KWMOBOIF2VPOZ7D2Z7UNWQ6KDJ7HTGPEWY7IC5UIYGPUU4227X",
+        "approvals": 3,
+        "accounts": 2
+      },
+      {
+        "spender": "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W",
+        "approvals": 4230,
+        "accounts": 1
+      },
+      {
+        "spender": "CC72BEVVKHQ57PB5FCKAZYRXCSR6DOQSTN46QR7RZMMM64YWNRPDS24S",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CBTBDFQRPIMONL6J7FYVI4QDGBNML4WCNTVCUX52ANTKTRWRA4EVCBBZ",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CCJ34P6HGRTQOQSYKBSB6QYLQXYUEJJSBEGSNOCVKC5VBFWTCUDU5Q25",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CBXOOL4MRJOPMTOEV64QIWGWWKM6N5UIEVPV26OPRJMUXFOREGOTDBGW",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CDXQNFFRYOGKXD7KGWZTVJ2R5S2MXORZTSOW3H3BL5BRNNX53RXYQTKJ",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CDHGSZGUKOXF4FU2IRU4Q6RIQPKWHPY5M4WF4XZSLAHAXROD7SKRCUIQ",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CDQN4HU3IPN3G2VDUZACZBEQISR7N6VZ4UWFLXPGKETWSTAUXFHJG454",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CA3G5KSXJGA5ZDRY4GAHW6NAJSIIBTB3CMTS6AGNJPLRAK5SCFLW4K4R",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CDTED5WIFT33O7MHPNBWW2RU6AJF2H4PMPZGZP72KPIJSFSANVUEFUCM",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CAFZZ2VU4YW7DBPASOY4T5HLECHFC7RN265LMAGXFUZTHPGNAXN6LXLH",
+        "approvals": 7,
+        "accounts": 1
+      },
+      {
+        "spender": "CDH445674GWHNXKA62NCWW34CMDTAELYK7NRVZZNNMIYML2XZ4LHTBAH",
+        "approvals": 6,
+        "accounts": 1
+      },
+      {
+        "spender": "CC3UY463ZNXWUL73G5AXBVJY7EUX4GGWA4MPUI5I6MQIQBTYSIHBOM3X",
+        "approvals": 5,
+        "accounts": 1
+      },
+      {
+        "spender": "CDEHDDVR2K2B6NJV5O3P2SK6PG4JPUSZ6WTVDTE7ONOWF3LWWUGWAGHK",
+        "approvals": 4,
+        "accounts": 1
+      },
+      {
+        "spender": "CDKSL4MJWCKDOHY437HKEAYWFWZ3HRDWUD7JFLEZVCOACVXQUK5ZARQ6",
+        "approvals": 4,
+        "accounts": 1
+      },
+      {
+        "spender": "CBODGFH5GVHRXCA7R4JZYHO5PEOPCXH7VTCJQHGP4FQHDNXU3YZV2CBV",
+        "approvals": 4,
+        "accounts": 1
+      },
+      {
+        "spender": "GCTU6GWJEWAOTN2KVXN6A42PASMQ3JM4TZV4GWGGNMAIF5XFH3PK52HH",
+        "approvals": 4,
+        "accounts": 1
+      },
+      {
+        "spender": "CAYFRDJ3ADI3H26LXXOKST2EMOM5C22O4IAMLAPUQXID7KSH3WSSS7WK",
+        "approvals": 3,
+        "accounts": 1
+      },
+      {
+        "spender": "CAF5RWQG5GSTEPD5XAKCUH2H77NWA4J6DNFT6TUP2NU6Q6VW3R6HCZYO",
+        "approvals": 2,
+        "accounts": 1
+      },
+      {
+        "spender": "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY",
+        "approvals": 2,
+        "accounts": 1
+      },
+      {
+        "spender": "GBHC5NG5S2J66Q4CDTGGT5IRP4QSRAVWPEJ2TAAGLSGDE7TNL5AEXCGK",
+        "approvals": 1,
+        "accounts": 1
+      },
+      {
+        "spender": "CD5OBDRQIL4FEZFGIAPNTRUZZWCMAXMOZVVUTMK3QZHDA2ILFR576GOL",
+        "approvals": 1,
+        "accounts": 1
+      },
+      {
+        "spender": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+        "approvals": 1,
+        "accounts": 1
+      },
+      {
+        "spender": "CCNHC7I3A63TLUGXCHUWYLSZOG7B46KBPCGQ2BT5DMANQNIZYCZBQ2LT",
+        "approvals": 1,
+        "accounts": 1
+      },
+      {
+        "spender": "GD7HMPDFU7422K3VUJZWYSWFJOXAAO6KGLYAICJVWJC3X2JVC4WIA4AT",
+        "approvals": 1,
+        "accounts": 1
+      }
+    ],
+    "expectedOpen": 8514
+  },
+  "checked": 8512,
+  "notChecked": 2,
+  "open": {
+    "allowances": 8358,
+    "accounts": 8333,
+    "spenders": [
+      {
+        "spender": "CCZD3AOPOWAABLQCNAUXSDOBAQODUIUEGX36SGQPK6YQD3CQGTYVN6QT",
+        "allowances": 8205,
+        "owners": 8205,
+        "unlimited": 0
+      },
+      {
+        "spender": "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL",
+        "allowances": 68,
+        "owners": 68,
+        "unlimited": 0
+      },
+      {
+        "spender": "CCZNHHG5CNUBTDZRSCGCKWQSLYMXZA3PXQSKBOSDF7M2O2XPQOZ7DAHE",
+        "allowances": 22,
+        "owners": 22,
+        "unlimited": 22
+      },
+      {
+        "spender": "CCQQ3LRFCSGOYSSD6S4MGH6RWWYVDHYPJO6KYDJYC2IDZK4OGCK6P6KN",
+        "allowances": 10,
+        "owners": 9,
+        "unlimited": 0
+      },
+      {
+        "spender": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+        "allowances": 6,
+        "owners": 6,
+        "unlimited": 4
+      },
+      {
+        "spender": "CCM5AWFXC3CBQQHLMVHSBSJRWIWSOZ5XZE2CTHFQGUKLCGQ3VLOUUTEC",
+        "allowances": 6,
+        "owners": 6,
+        "unlimited": 0
+      },
+      {
+        "spender": "CA5HX3D47PQZWC2E7VWXCKH4534P2NOJEOIXAWU47MI4QV2FQUYY3FLC",
+        "allowances": 6,
+        "owners": 3,
+        "unlimited": 0
+      },
+      {
+        "spender": "CDEXKHTLZ24O7OIKNCUMA6I4KFINHOQQAHZ3RNYUH3THVKAFDLOGAXIS",
+        "allowances": 8,
+        "owners": 2,
+        "unlimited": 0
+      },
+      {
+        "spender": "CAUTPSQDAJEUV5XEU3EXFVYRGDJLEJGVTFJCFZCSPTDCREAMZ573VF4D",
+        "allowances": 2,
+        "owners": 2,
+        "unlimited": 0
+      },
+      {
+        "spender": "CC3UY463ZNXWUL73G5AXBVJY7EUX4GGWA4MPUI5I6MQIQBTYSIHBOM3X",
+        "allowances": 2,
+        "owners": 1,
+        "unlimited": 0
+      },
+      {
+        "spender": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+        "allowances": 2,
+        "owners": 1,
+        "unlimited": 0
+      },
+      {
+        "spender": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+        "allowances": 2,
+        "owners": 1,
+        "unlimited": 0
+      },
+      {
+        "spender": "CDEHDDVR2K2B6NJV5O3P2SK6PG4JPUSZ6WTVDTE7ONOWF3LWWUGWAGHK",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CDKSL4MJWCKDOHY437HKEAYWFWZ3HRDWUD7JFLEZVCOACVXQUK5ZARQ6",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CBODGFH5GVHRXCA7R4JZYHO5PEOPCXH7VTCJQHGP4FQHDNXU3YZV2CBV",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CACSQWCMKG45TUHCQ3LXHOB7YEEJH4W376ZHQPXH2IZ3TE4NJHFZMCY7",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 0
+      },
+      {
+        "spender": "CAF5RWQG5GSTEPD5XAKCUH2H77NWA4J6DNFT6TUP2NU6Q6VW3R6HCZYO",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 0
+      },
+      {
+        "spender": "CBTBDFQRPIMONL6J7FYVI4QDGBNML4WCNTVCUX52ANTKTRWRA4EVCBBZ",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CCJ34P6HGRTQOQSYKBSB6QYLQXYUEJJSBEGSNOCVKC5VBFWTCUDU5Q25",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CBXOOL4MRJOPMTOEV64QIWGWWKM6N5UIEVPV26OPRJMUXFOREGOTDBGW",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CDXQNFFRYOGKXD7KGWZTVJ2R5S2MXORZTSOW3H3BL5BRNNX53RXYQTKJ",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CDHGSZGUKOXF4FU2IRU4Q6RIQPKWHPY5M4WF4XZSLAHAXROD7SKRCUIQ",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CDQN4HU3IPN3G2VDUZACZBEQISR7N6VZ4UWFLXPGKETWSTAUXFHJG454",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CA3G5KSXJGA5ZDRY4GAHW6NAJSIIBTB3CMTS6AGNJPLRAK5SCFLW4K4R",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CDTED5WIFT33O7MHPNBWW2RU6AJF2H4PMPZGZP72KPIJSFSANVUEFUCM",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CAFZZ2VU4YW7DBPASOY4T5HLECHFC7RN265LMAGXFUZTHPGNAXN6LXLH",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CDH445674GWHNXKA62NCWW34CMDTAELYK7NRVZZNNMIYML2XZ4LHTBAH",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 1
+      },
+      {
+        "spender": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 0
+      },
+      {
+        "spender": "CCNHC7I3A63TLUGXCHUWYLSZOG7B46KBPCGQ2BT5DMANQNIZYCZBQ2LT",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 0
+      },
+      {
+        "spender": "GCTU6GWJEWAOTN2KVXN6A42PASMQ3JM4TZV4GWGGNMAIF5XFH3PK52HH",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 0
+      },
+      {
+        "spender": "GD7HMPDFU7422K3VUJZWYSWFJOXAAO6KGLYAICJVWJC3X2JVC4WIA4AT",
+        "allowances": 1,
+        "owners": 1,
+        "unlimited": 0
+      }
+    ],
+    "unlimited": 39,
+    "unlimitedAccounts": 28,
+    "longLived": 42,
+    "exposure": [
+      {
+        "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+        "label": "USDC",
+        "decimals": 7,
+        "allowances": 8322,
+        "accounts": 8313,
+        "accountsAtRisk": 6122,
+        "reachable": "20332708550612"
+      },
+      {
+        "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+        "label": "XLM",
+        "decimals": 7,
+        "allowances": 17,
+        "accounts": 17,
+        "accountsAtRisk": 17,
+        "reachable": "17096703823"
+      },
+      {
+        "token": "CCBNWP5L7ZSXA3DBWCMFAVKFVRW3ZHWO7B5J557W42O64DDZNPJP7VDS",
+        "label": "BLNT",
+        "decimals": 7,
+        "allowances": 5,
+        "accounts": 4,
+        "accountsAtRisk": 4,
+        "reachable": "2748897603750"
+      },
+      {
+        "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+        "label": "AQUA",
+        "decimals": 7,
+        "allowances": 2,
+        "accounts": 2,
+        "accountsAtRisk": 1,
+        "reachable": "3908454962452"
+      },
+      {
+        "token": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
+        "label": "BLND",
+        "decimals": 7,
+        "allowances": 2,
+        "accounts": 2,
+        "accountsAtRisk": 1,
+        "reachable": "116935204946"
+      },
+      {
+        "token": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+        "label": "EURC",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 1,
+        "reachable": "906978965"
+      },
+      {
+        "token": "CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF",
+        "label": "USDT0",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 1,
+        "reachable": "772693577"
+      },
+      {
+        "token": "CBLLEW7HD2RWATVSMLAGWM4G3WCHSHDJ25ALP4DI6LULV5TU35N2CIZA",
+        "label": "XRF",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 1,
+        "reachable": "31155815084"
+      },
+      {
+        "token": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
+        "label": "PYUSD",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 1,
+        "reachable": "673646690"
+      },
+      {
+        "token": "CBDLWVH4GAW22DEM547YB7GYUIKOOY7KCYB5UNKNYMBXT2CKTB3QL4P5",
+        "label": "AUSD1",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 1,
+        "reachable": "96982952"
+      },
+      {
+        "token": "CDU7VBRKH5EZMALYZREIBN7Z75PX72KK2YGI2BVNYCKGVPX2TWH3XKAK",
+        "label": "XUSDT",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 1,
+        "reachable": "249769000000"
+      },
+      {
+        "token": "CCWN3BSKBVHGP7VSMJM6D3FCFPAFSQGSJX5H3ILSYDHVV5H7ORRPMUGZ",
+        "label": "AMA1",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 1,
+        "reachable": "210000000"
+      },
+      {
+        "token": "CAHEJBIIOSBMQ63EHITPRM65FCHRRZFEWQ4YAAZ3OJQT2MPHGPGV5RZY",
+        "label": "AUSD",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 0,
+        "reachable": "0"
+      },
+      {
+        "token": "CAA56M3OKR2IHHJB4ZAUPAJDYOGFXSVYN6NFJGN7PJN4NUMRKSDFABYI",
+        "label": "EURQ",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 1,
+        "reachable": "2900000"
+      },
+      {
+        "token": "CCJVS6IVXAAXWCMFVK6QLWHZHR4RTVRSEZRQ53GOAEDN3VY2BLPVY72J",
+        "label": "SCOP",
+        "decimals": 7,
+        "allowances": 1,
+        "accounts": 1,
+        "accountsAtRisk": 0,
+        "reachable": "0"
+      }
+    ]
+  }
+}
