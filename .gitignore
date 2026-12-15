@@ -1,0 +1,16 @@
+# Rust
+target
+
+# Stellar CLI local settings and keys
+.soroban
+.stellar
+
+# Node
+node_modules
+.next
+dist
+.env
+.env.*
+!.env.example
+
+.DS_Store
