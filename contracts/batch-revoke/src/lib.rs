@@ -17,7 +17,15 @@ use soroban_sdk::{
 };
 
 /// Most allowances one call accepts. Larger sets are split by the caller.
-pub const MAX_ITEMS: u32 = 20;
+///
+/// The binding network limit is the size of the events one transaction may
+/// emit (16,384 bytes on Testnet and Mainnet in December 2026). Every token
+/// publishes an `approve` event per item: about 165 bytes for native XLM and
+/// up to about 230 for an asset with a 12-character code. On Testnet, 100
+/// approvals of native XLM in one transaction went over the limit by 152
+/// bytes. 50 leaves room for the longest asset codes. Simulation does not
+/// enforce this limit, so the cap is enforced here.
+pub const MAX_ITEMS: u32 = 50;
 
 /// One allowance to close: the token contract and the spender it was granted to.
 #[contracttype]

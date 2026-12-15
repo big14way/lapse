@@ -278,6 +278,10 @@ fn closes_an_allowance_that_already_expired() {
 #[test]
 fn accepts_the_maximum_and_rejects_one_more() {
     let s = setup();
+    // The test host meters mocked authorizations far above what the network
+    // charges, so its default budget is lifted here. The real cost of a full
+    // batch is measured on Testnet with scripts/measure-batch.sh.
+    s.env.cost_estimate().budget().reset_unlimited();
     let usd = new_token(&s.env, &s.owner);
 
     let mut items: Vec<Item> = vec![&s.env];
