@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0e0f1a;
+  --muted: #5b5d6b;
+  --faint: #8a8f9c;
+  --canvas: #f4f6fa;
+  --line: #e2e6ee;
+  --violet: #4433e6;
+  --violet-hi: #5e50ff;
+  --violet-lo: #3a2ad4;
+  --violet-soft: #eeedfe;
+  --lime: #c8f53b;
+  --night-2: #17182a;
+  --night-3: #1b1c2e;
+  --red: #c9363b;
+  --amber: #f5a524;
+  --green: #1f9d63;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-canvas: var(--canvas);
+  --color-line: var(--line);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-lime: var(--lime);
+  --color-night-2: var(--night-2);
+  --color-night-3: var(--night-3);
+  --color-bad: var(--red);
+  --color-warn: var(--amber);
+  --color-good: var(--green);
+  --font-display: "General Sans", var(--font-geist), system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* Type, measured from the reference: display 64/66.56 -0.035em, title 44/48.4 -0.03em. */
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(38px, 5.4vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.t-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 3.6vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.t-h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.t-lead {
+  font-size: 18px;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  color: var(--muted);
+}
+.t-body {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.t-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.t-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--violet);
+}
+
+/* Buttons: 44px high, radius 10, the violet one a three-stop gradient with a coloured shadow. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    filter 0.25s var(--ease),
+    background-color 0.25s var(--ease);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  padding: 0 29px;
+  color: #fff;
+  background: linear-gradient(var(--violet-hi) 0%, var(--violet) 55%, var(--violet-lo) 100%);
+  box-shadow:
+    rgba(14, 15, 26, 0.18) 0 1px 2px 0,
+    rgba(68, 51, 230, 0.6) 0 8px 22px -8px;
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    rgba(14, 15, 26, 0.18) 0 1px 2px 0,
+    rgba(68, 51, 230, 0.75) 0 12px 26px -8px;
+}
+.btn-secondary {
+  padding: 0 18px;
+  color: var(--ink);
+  background: #fff;
+  box-shadow:
+    rgba(14, 15, 26, 0.08) 0 1px 2px 0,
+    rgba(14, 15, 26, 0.16) 0 6px 18px -6px;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--canvas);
+}
+.btn-ghost {
+  padding: 0 18px;
+  color: var(--muted);
+  background: transparent;
+}
+.btn-ghost:hover {
+  color: var(--ink);
+  background: rgba(14, 15, 26, 0.05);
+}
+.btn-sm {
+  height: 40px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.card-shadow {
+  box-shadow:
+    rgba(14, 15, 26, 0.06) 0 1px 2px 0,
+    rgba(14, 15, 26, 0.18) 0 12px 24px -12px;
+}
+
+/* The hero's moving backdrop: three soft violet fields that drift. */
+@keyframes drift-a {
+  0%, 100% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(8%, 6%, 0) rotate(18deg) scale(1.15); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate3d(6%, 4%, 0) rotate(0deg) scale(1.1); }
+  50% { transform: translate3d(-8%, -6%, 0) rotate(-14deg) scale(0.95); }
+}
+.field-a { animation: drift-a 22s ease-in-out infinite; }
+.field-b { animation: drift-b 28s ease-in-out infinite; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.live-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.9s linear infinite; }
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--line) 0%, #f0f2f7 50%, var(--line) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .field-a, .field-b, .live-dot, .skeleton { animation: none; }
+}
