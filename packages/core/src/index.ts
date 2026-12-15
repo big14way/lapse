@@ -1,4 +1,5 @@
 export * from "./allowances.js";
+export * from "./census.js";
 export * from "./events.js";
 export * from "./find.js";
 export * from "./keys.js";
