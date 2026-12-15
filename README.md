@@ -15,7 +15,7 @@ From the census in [`CENSUS.md`](CENSUS.md), run on 2026-12-15 over the 7 days o
 - **2,033,270 USDC is within a spender's reach**: for each owner, the balance or the allowance, whichever is smaller. 6,122 owners hold USDC that a spender could take today.
 - 39 open allowances have no limit at all.
 
-Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 153 allowances, 39 of them unlimited. That largest spender's code can be replaced by its owner (its interface has an `upgrade` function), so the permission those accounts gave is a permission to whatever that contract becomes.
+Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 153 allowances, 39 of them unlimited. That largest spender's code can be replaced (its interface has an `upgrade` function that takes a new Wasm hash), so the permission those accounts gave is a permission to whatever that contract becomes.
 
 No theft through an allowance is known on Stellar. Lapse is for seeing what you have agreed to and closing what you no longer want.
 
