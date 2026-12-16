@@ -2,7 +2,7 @@
 
 Lapse shows a Stellar account holder every app that can still spend their tokens, for how much and until which ledger, and switches them all off with one signature.
 
-When you use a Stellar DeFi app it often asks for an allowance: permission to spend one of your tokens. The permission stays open until its expiry ledger, often months away, and wallets do not list it. Lapse reads the open allowances of an account from the ledger and closes the ones you choose in one transaction.
+When you use a Stellar DeFi app it often asks for an allowance: permission to spend one of your tokens. The permission stays open until its expiry ledger, often months away, and wallets do not list it. Lapse reads the open allowances of an account from the ledger, on Mainnet and Testnet, and closes the ones you choose. On Testnet that is one transaction and one signature for all of them. On Mainnet the batch contract is not deployed, so each allowance is closed with its own transaction.
 
 **Watch the 3-minute demo: [youtu.be/BxYhw9ErvvQ](https://youtu.be/BxYhw9ErvvQ)**
 
@@ -48,7 +48,7 @@ No theft through an allowance is known on Stellar. Lapse is for seeing what you 
 
 ## Why it is needed
 
-- **An allowance can be granted without being shown.** Varial, the Stellar Development Foundation's wallet (called Freighter until this year), has an issue open since August 2026 that says allowance grants are "rendered nowhere" on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), raised from a security report). After signing, I found no wallet screen that lists what is still open.
+- **An allowance can be granted without being shown.** Varial, the Stellar Development Foundation's wallet ([called Freighter until this year](https://stellar.org/blog/foundation-news/freighter-is-now-varial)), has an issue open since August 2026 that says allowance grants are "rendered nowhere" on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), raised from a security report). After signing, I found no wallet screen that lists what is still open.
 - **Closing them is slow.** One contract call fits in a Stellar transaction, so an account with six open allowances signs six times to close them.
 - **Other chains already have this tool.** On Ethereum and other EVM chains, [revoke.cash](https://revoke.cash) lists and closes allowances. Lapse is that idea for Stellar. Before building I searched GitHub, the Stellar ecosystem project list and the web for one on Stellar and found none. What is specific to Stellar: an allowance ends at a ledger, so Lapse shows the date; closing many needs the batch contract; and the list is read from ledger state without an indexer.
 
@@ -113,7 +113,7 @@ Measured on Testnet on December 15, 2026 with [`scripts/measure-batch.sh`](scrip
 | Bytes written | 15,000 | 132,096 |
 | Fee | 0.0186 XLM | |
 
-What runs out first is none of these. Every token publishes an `approve` event for each allowance it changes, and one transaction may emit at most 16,384 bytes of events. 100 approvals of native XLM in one transaction came to 16,536 bytes and failed. An asset with a long code publishes a larger event, so the contract accepts 50 items per call and Lapse splits a longer list into several calls. Simulation does not enforce the event limit, which is why the contract does.
+What runs out first is none of these. Every token publishes an `approve` event for each allowance it changes, and one transaction may emit at most 16,384 bytes of events. 100 approvals of native XLM in one transaction came to 16,536 bytes and failed ([`ebbb740a…6351`](https://stellar.expert/explorer/testnet/tx/ebbb740ae6bfe6501dd1c530ea398a6183cbf839babb1786b54e8adec22d6351)). An asset with a long code publishes a larger event, so the contract accepts 50 items per call and Lapse splits a longer list into several calls. Simulation does not enforce the event limit, which is why the contract does.
 
 ## Contract accounts and post-quantum signatures
 
@@ -145,7 +145,7 @@ Limits, stated plainly:
 - Lapse does not connect to a wallet for ML-DSA. Wallets that hold such a key are new (Manatee Wallet is in beta, Nido is on Testnet), and the Stellar docs' [list of post-quantum projects](https://developers.stellar.org/docs/build/quantum-readiness/ecosystem) shows each using its own key size, context string and signature format. So the web app makes the key itself and keeps it in the browser's storage, next to a throwaway fee account. That is acceptable for test XLM and is why this is Testnet only.
 - Reading the allowances of those wallets' accounts works today, because reading needs no signature. Closing them is not built: each needs its own signer behind the interface above.
 - The account contract is not audited. It is a minimal signer for this purpose, not a full smart wallet: one key, no recovery.
-- The account does not extend its own lifetime. A first version did so inside the signature check, and the first call it authorized was charged 2.78 XLM of rent, so that was removed.
+- The account does not extend its own lifetime. A first version did so inside the signature check, and the first call it authorized was charged 2.78 XLM of rent ([`3bc7fd69…411e`](https://stellar.expert/explorer/testnet/tx/3bc7fd69fc959442aa0bf74f28f424af6c8149e4c63d5086625aa65fe15e411e)), so that was removed.
 - Ordinary accounts on Stellar sign with ed25519 and Lapse cannot change that. Post-quantum signing is available to contract accounts only.
 
 ## How it finds allowances without an indexer
