@@ -21,7 +21,7 @@ Nothing to install, no wallet and no funds needed.
 3. Click **Choose what to close**, then **Select all**, **Close 6 selected** and **Sign and close 6**. You should see "6 allowances are set to zero" with one transaction hash, and the list empties.
 4. Switch to **Mainnet** and paste any account address. You should see its open allowances, or "No open allowance found". Nothing is signed to look.
 
-With a Stellar wallet on Testnet, **With a wallet** in the same card does steps 2 and 3 from an ordinary account; the account needs test XLM first. Use a wallet that can sign for Testnet, such as xBull, Albedo or Varial: LOBSTR signs for Mainnet only.
+With a Stellar wallet on Testnet, **With a wallet** in the same card does steps 2 and 3 from an ordinary account; the account needs test XLM first. Use a wallet that can sign for Testnet (xBull was the one tested): LOBSTR signs for Mainnet only.
 
 The same page from a clone, with Node.js 22.12 or newer and pnpm 10:
 
@@ -70,7 +70,7 @@ Everything here was built during the hackathon. What exists:
 Not done, or not checked:
 
 - **Mainnet has no batch contract.** `batch-revoke` is deployed on Testnet only. On Mainnet Lapse reads allowances and builds one closing transaction per allowance, so closing six there takes six signatures.
-- **Wallet extensions were not each clicked through by hand.** Wallet signing goes through Stellar Wallets Kit. The full flow was run in a browser with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The demo video's wallet step was recorded that way. The same close was also run from the command line with a Stellar CLI key (table below). One extension was tried by hand, on December 16: LOBSTR connects and signs, but it signs for Mainnet whatever network is asked for (Stellar Wallets Kit's LOBSTR module says the same), so Testnet refused the transaction. Lapse now checks which network a signature is for before sending and says so. xBull, Albedo and Varial have not been clicked through by hand.
+- **Only two wallet extensions were tried by hand.** Wallet signing goes through Stellar Wallets Kit. On December 16 the whole flow was clicked through on the live site with the xBull extension: six allowances opened and then closed, one signature each (table below). LOBSTR was tried the same day: it connects and signs, but it signs for Mainnet whatever network is asked for (Stellar Wallets Kit's LOBSTR module says the same), so Testnet refused the transaction; Lapse now checks which network a signature is for before sending and says so. Albedo, Varial, Rabet and Hana have not been tried by hand. The demo video's wallet step was recorded earlier with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The same close was also run from the command line with a Stellar CLI key (table below).
 - **No users yet**, and no security audit of the three contracts.
 - **The reader has a blind spot**, described under "How it finds allowances without an indexer".
 
@@ -85,6 +85,8 @@ Not done, or not checked:
 | 5 allowances found by the reader and closed with the transaction it built | [`3a3e2d0b…b8cf`](https://stellar.expert/explorer/testnet/tx/3a3e2d0b0627e0b7e0272d5326d66c9e19b52884230d218c165558b2b45fb8cf) |
 | 6 demo allowances opened through the web app's API | [`ba17a0c3…c6b9`](https://stellar.expert/explorer/testnet/tx/ba17a0c38acea6b916a279434093a1b79d67221a30d480055cef2c32b7fac6b9) |
 | The same 6 found and closed through the API, one signature | [`e0ff4958…b592`](https://stellar.expert/explorer/testnet/tx/e0ff4958ed8ad4b64e94e76f49f88c425f18c3de5fbf5444cd963640bc84b592) |
+| 6 demo allowances opened on the live site from the xBull wallet extension, one signature | [`07c7670f…9f56`](https://stellar.expert/explorer/testnet/tx/07c7670f5ab01a6556204f4ef9e98df377e8c173ef86b6fecd91ce5cd0fe9f56) |
+| The same 6 closed, one xBull signature | [`18f2a19b…33c1`](https://stellar.expert/explorer/testnet/tx/18f2a19b489d52ba74c3b721aa1d91d7d8b41691858361769f6f4c2d3b8233c1) |
 | ML-DSA account created (1,952-byte public key) | [`3bf06bd1…122e`](https://stellar.expert/explorer/testnet/tx/3bf06bd133026d2c2c9540bc3f17777820e44f6d061cac45d4d7e2ff22d0122e) |
 | 6 allowances opened by that account, authorized with one ML-DSA-65 signature | [`7ac898aa…2e4b`](https://stellar.expert/explorer/testnet/tx/7ac898aa77b76299363292b3e33a7ba57fcfec7cc876ecbfdd383b2285c12e4b) |
 | The same 6 closed, one ML-DSA-65 signature | [`390ea177…92db`](https://stellar.expert/explorer/testnet/tx/390ea1771fbc256e4cdfbf92cdcf7e2191ed7405f23ba98495e9b577502692db) |
