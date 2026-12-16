@@ -272,24 +272,33 @@ export function Console() {
         </Link>
         <span className="flex-1" />
         <div className="card-shadow flex rounded-[10px] bg-white p-1" role="group" aria-label="Network">
-          {(["mainnet", "testnet"] as const).map((name) => (
-            <button
-              key={name}
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setWork({ state: "none" });
-                go({ network: name });
-              }}
-              aria-pressed={network === name}
-              className="h-8 rounded-[7px] px-3.5 text-[13px] font-medium transition-colors duration-300"
-              style={
-                network === name ? { background: "var(--ink)", color: "#fff" } : { color: "var(--muted)" }
-              }
-            >
-              {NETWORK_LABEL[name]}
-            </button>
-          ))}
+          {(["mainnet", "testnet"] as const).map((name) => {
+            // A real link, so the switch also works before the page's script has loaded.
+            const query = new URLSearchParams();
+            if (name === "testnet") query.set("network", "testnet");
+            if (addressParam) query.set("address", addressParam);
+            const text = query.toString();
+            return (
+              <a
+                key={name}
+                href={text ? `/app?${text}` : "/app"}
+                aria-current={network === name ? "true" : undefined}
+                aria-disabled={busy || undefined}
+                onClick={(event) => {
+                  event.preventDefault();
+                  if (busy) return;
+                  setWork({ state: "none" });
+                  go({ network: name });
+                }}
+                className="flex h-8 items-center rounded-[7px] px-3.5 text-[13px] font-medium transition-colors duration-300"
+                style={
+                  network === name ? { background: "var(--ink)", color: "#fff" } : { color: "var(--muted)" }
+                }
+              >
+                {NETWORK_LABEL[name]}
+              </a>
+            );
+          })}
         </div>
         <SignerMenu
           network={network}
