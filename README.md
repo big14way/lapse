@@ -10,6 +10,29 @@ When you use a Stellar DeFi app it often asks for an allowance: permission to sp
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14 to 29, 2026).
 
+What is different: other chains have [revoke.cash](https://revoke.cash) for this, and I found no tool on Stellar that lists or closes allowances. Lapse reads them from ledger state with no indexer, shows the date each one ends, and on Testnet closes up to 50 in one transaction through a contract with no admin and no storage.
+
+## Try it in two minutes
+
+Nothing to install, no wallet and no funds needed.
+
+1. Open [lapsehq.vercel.app/app?network=testnet](https://lapsehq.vercel.app/app?network=testnet).
+2. In the dark "Try it on Testnet" card, click **With a post-quantum account**. The page creates a contract account and opens six demo allowances. You should see a list of six rows, each with a token, a spender, an amount and an end date, and a link to the transaction that opened them.
+3. Click **Choose what to close**, then **Select all**, **Close 6 selected** and **Sign and close 6**. You should see "6 allowances are set to zero" with one transaction hash, and the list empties.
+4. Switch to **Mainnet** and paste any account address. You should see its open allowances, or "No open allowance found". Nothing is signed to look.
+
+With a Stellar wallet on Testnet, **With a wallet** in the same card does steps 2 and 3 from an ordinary account; the account needs test XLM first.
+
+The same page from a clone, with Node.js 22.12 or newer and pnpm 10:
+
+```sh
+git clone https://github.com/big14way/lapse.git
+cd lapse
+pnpm install
+pnpm build
+pnpm --filter @lapse/web dev      # then open http://localhost:3000/app?network=testnet
+```
+
 ## What is open on Mainnet today
 
 From the census in [`CENSUS.md`](CENSUS.md), run on 2026-12-15 over the 7 days of events the RPC keeps:
@@ -25,7 +48,7 @@ No theft through an allowance is known on Stellar. Lapse is for seeing what you 
 
 ## Why it is needed
 
-- **An allowance can be granted without being shown.** Freighter, the Stellar Development Foundation's wallet, has an issue open since August 2026 that says allowance grants are "rendered nowhere" on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), raised from a security report). After signing, I found no wallet screen that lists what is still open.
+- **An allowance can be granted without being shown.** Varial, the Stellar Development Foundation's wallet (called Freighter until this year), has an issue open since August 2026 that says allowance grants are "rendered nowhere" on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), raised from a security report). After signing, I found no wallet screen that lists what is still open.
 - **Closing them is slow.** One contract call fits in a Stellar transaction, so an account with six open allowances signs six times to close them.
 - **Other chains already have this tool.** On Ethereum and other EVM chains, [revoke.cash](https://revoke.cash) lists and closes allowances. Lapse is that idea for Stellar. Before building I searched GitHub, the Stellar ecosystem project list and the web for one on Stellar and found none. What is specific to Stellar: an allowance ends at a ledger, so Lapse shows the date; closing many needs the batch contract; and the list is read from ledger state without an indexer.
 
@@ -33,7 +56,7 @@ What is not shown yet: that account holders will use it. Lapse has no users so f
 
 ## Status
 
-This repository is being built during the hackathon. What exists today:
+Everything here was built during the hackathon. What exists:
 
 | Part | State |
 | --- | --- |
@@ -44,7 +67,12 @@ This repository is being built during the hackathon. What exists today:
 | `apps/web`: the web app | Live at [lapsehq.vercel.app](https://lapsehq.vercel.app): check an address on Testnet or Mainnet, list what is open, close it from a wallet or from an ML-DSA account (Testnet) |
 | Mainnet census of open allowances | Done: [`CENSUS.md`](CENSUS.md), reproducible with `lapse census` |
 
-This table is updated as parts land.
+Not done, or not checked:
+
+- **Mainnet has no batch contract.** `batch-revoke` is deployed on Testnet only. On Mainnet Lapse reads allowances and builds one closing transaction per allowance, so closing six there takes six signatures.
+- **Wallet extensions were not each clicked through by hand.** Wallet signing goes through Stellar Wallets Kit. The full flow was run in a browser with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The demo video's wallet step was recorded that way. The same close was also run from the command line with a Stellar CLI key (table below).
+- **No users yet**, and no security audit of the three contracts.
+- **The reader has a blind spot**, described under "How it finds allowances without an indexer".
 
 ## On Testnet
 
@@ -100,7 +128,7 @@ What differs is who signs what:
 
 In the code this is one interface. `prepareOwnerCall` returns the 32-byte payload the owner must sign, a signer turns it into the value the account expects, and `finishOwnerCall` builds the transaction for the fee account ([`packages/core/src/authorize.ts`](packages/core/src/authorize.ts)). The account checks the signature during simulation, so a wrong one is refused before anything is sent.
 
-The first signer is **ML-DSA-65** (FIPS 204), the post-quantum scheme whose verification Protocol 30 added for contracts. [`contracts/mldsa-account`](contracts/mldsa-account) is a small account contract: it stores one public key at creation and its `__check_auth` verifies an ML-DSA-65 signature over the payload. It has no admin, cannot be upgraded and the key cannot be changed. In the web app, "Post-quantum account" on Testnet creates one, and the same list and the same button then close its allowances with one ML-DSA signature.
+The first signer is **ML-DSA-65** (FIPS 204), the post-quantum scheme whose verification Protocol 30 "Bell" added for contracts in November 2026. [`contracts/mldsa-account`](contracts/mldsa-account) is a small account contract: it stores one public key at creation and its `__check_auth` verifies an ML-DSA-65 signature over the payload. It has no admin, cannot be upgraded and the key cannot be changed. In the web app, "Post-quantum account" on Testnet creates one, and the same list and the same button then close its allowances with one ML-DSA signature.
 
 Measured on Testnet on December 15, 2026, closing the same six allowances in one transaction:
 
@@ -164,10 +192,10 @@ node packages/core/dist/cli.js spenders --network mainnet                       
 node packages/core/dist/cli.js census --network mainnet --events approvals.jsonl # checks ledger state, writes CENSUS.md
 ```
 
-The web app's API, locally:
+The web app, locally. This is the one command that starts the demo; no environment variables are needed:
 
 ```sh
-pnpm --filter @lapse/web dev
+pnpm --filter @lapse/web dev      # then open http://localhost:3000/app?network=testnet
 curl "http://localhost:3000/api/allowances?address=<address>&network=mainnet"
 ```
 
@@ -187,6 +215,30 @@ scripts/measure-batch.sh seed $SEED me 50 spenders.txt        # opens 50 allowan
 scripts/measure-batch.sh simulate $BATCH me spenders.txt 50   # prints the resources closing them would use
 scripts/measure-batch.sh revoke $BATCH me spenders.txt 50     # closes them in one transaction
 ```
+
+## What Stellar does here
+
+- **Soroban authorization.** One `require_auth` on the batch call covers the `approve` calls under it, which is what turns many signatures into one. The same mechanism lets a contract account authorize with its own signature scheme.
+- **Allowances that expire.** A Stellar Asset Contract stores each allowance as a temporary ledger entry with an expiry ledger, so Lapse can show a date and read the entry directly with `getLedgerEntries`.
+- **Protocol 30 "Bell".** Its ML-DSA verification host function is what the post-quantum account's signature check calls.
+- **Stellar Wallets Kit** for wallet connection, and the **Stellar CLI** and RPC for everything else. No indexer and no backend database.
+
+## How this meets the brief
+
+The requirements are quoted from the hackathon's [Details](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) page.
+
+| Requirement | Where it is met |
+| --- | --- |
+| "A public GitHub, GitLab or Bitbucket repository with your full source code" | This repository: contracts, library, command-line tool and web app |
+| "A clear README: what it does, who it is for, and how to run it" | First paragraph, [Why it is needed](#why-it-is-needed), [How to run](#how-to-run) |
+| "If something is unfinished or mocked, say so" | "Not done, or not checked" under [Status](#status), and the limits under [Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures) |
+| "Something that runs on Stellar ... Include your contract IDs or a few transaction hashes" | [On Testnet](#on-testnet): two contract IDs and eight transactions; Mainnet is read-only |
+| "Setup steps, any environment variables (no secrets) and the one command that starts your demo" or "a live link" | [How to run](#how-to-run); live at [lapsehq.vercel.app](https://lapsehq.vercel.app), steps under [Try it in two minutes](#try-it-in-two-minutes) |
+| "Only work done during the hackathon is scored" | [Work done before the hackathon](#work-done-before-the-hackathon); the first commit is dated December 15, 2026 |
+| Working product | Live site, Testnet transactions, `pnpm test` and `cargo test` |
+| Innovation | "What is different" above; [Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures) |
+| Market fit | [What is open on Mainnet today](#what-is-open-on-mainnet-today) and [Why it is needed](#why-it-is-needed), including what is not shown yet |
+| Code quality | Tests for all three contracts and the library, CI on every push, measured limits in [Why a contract](#why-a-contract) |
 
 ## Work done before the hackathon
 
