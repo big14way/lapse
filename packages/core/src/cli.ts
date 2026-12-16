@@ -212,7 +212,14 @@ async function main(): Promise<void> {
     const known = new Set(events.map((event) => event.id));
     const resumeFrom = events.reduce((max, event) => Math.max(max, event.ledger), 0);
 
-    const firstLedger = values.from ? Number(values.from) : (registry.toLedger ?? 0) + 1;
+    // With --events the file is the record of what was read, so a new file
+    // starts at the oldest ledger the RPC keeps. Without it, only the registry
+    // is updated and the scan continues where the registry ends.
+    const firstLedger = values.from
+      ? Number(values.from)
+      : eventsPath
+        ? 0
+        : (registry.toLedger ?? 0) + 1;
     const windowStart = health.oldestLedger + 20;
     const rangeStart = Math.max(firstLedger, windowStart);
     // Re-read the last saved ledger: it may have been only partly written.
@@ -250,9 +257,11 @@ async function main(): Promise<void> {
     const events = loadEvents(resolve(values.events));
     if (events.length === 0) throw new Error(`no approvals in ${values.events}`);
     const ledgers = events.map((event) => event.ledger);
+    // The census covers the events it was given, not everything the registry
+    // has ever seen.
     const range = {
-      fromLedger: registry.fromLedger ?? ledgers.reduce((a, b) => Math.min(a, b)),
-      toLedger: registry.toLedger ?? ledgers.reduce((a, b) => Math.max(a, b)),
+      fromLedger: ledgers.reduce((a, b) => Math.min(a, b)),
+      toLedger: ledgers.reduce((a, b) => Math.max(a, b)),
     };
 
     const summary = summarize(events, range);
