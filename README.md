@@ -97,6 +97,11 @@ There is no database and no indexer. The web app's server routes call `packages/
 
 Reading an account's allowances:
 
+![Reading: the browser sends an address to /api/allowances, which takes the spenders to check from the registry and the account's own approve events, reads each allowance from current ledger state through the Stellar RPC, and returns the list.](docs/how-it-reads.png)
+
+<details>
+<summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
   B["Browser<br/>lapsehq.vercel.app/app"] -->|"address"| A["/api/allowances<br/>(packages/core)"]
@@ -106,15 +111,22 @@ flowchart LR
   A -->|"token, spender, amount, end date,<br/>balance in reach, can the spender's code change"| B
 ```
 
+</details>
+
 Closing the ones you choose:
+
+![Closing: the browser asks /api/revoke for an unsigned transaction, the signer signs it, /api/submit sends it, and the batch-revoke contract checks the owner's authorization once and calls approve(from, spender, 0, 0) on each token.](docs/how-it-closes.png)
+
+<details>
+<summary>Diagram source (Mermaid)</summary>
 
 ```mermaid
 sequenceDiagram
   participant B as Browser
-  participant S as Signer (wallet, or ML-DSA key in the browser)
-  participant A as Server routes (packages/core)
+  participant S as Signer: wallet or ML-DSA key
+  participant A as Lapse server routes
   participant R as Stellar RPC
-  participant C as batch-revoke contract
+  participant C as batch-revoke
   participant T as Token contracts
   B->>A: /api/revoke with the chosen allowances
   A->>R: simulate
@@ -130,6 +142,8 @@ sequenceDiagram
   end
   R-->>B: transaction hash
 ```
+
+</details>
 
 That is the Testnet path. On Mainnet there is no `batch-revoke`, so `/api/revoke` returns one transaction per allowance, each calling `approve(from, spender, 0, 0)` on the token directly, and the wallet signs each. For a contract account the routes are `/api/owner` instead of `/api/revoke`: the owner signs the call's authorization payload, and a separate fee account signs and pays for the transaction (see "Contract accounts and post-quantum signatures").
 
