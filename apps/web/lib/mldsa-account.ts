@@ -6,8 +6,9 @@ import type { OwnerResponse, SubmitResult } from "./view";
 /**
  * A post-quantum account kept in this browser, on Testnet.
  *
- * No wallet can hold an ML-DSA key yet, so the page keeps one itself. Two
- * things are stored in the browser's local storage:
+ * Lapse does not connect to the few wallets that hold an ML-DSA key (each
+ * signs in its own format), so the page keeps one itself. Two things are
+ * stored in the browser's local storage:
  *
  *   - the 32-byte seed of the ML-DSA-65 key that controls the account, and
  *   - the secret of a throwaway ordinary account that pays the network fees,

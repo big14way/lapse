@@ -29,7 +29,7 @@ const QUESTIONS = [
   },
   {
     q: "Does it work with post-quantum accounts?",
-    a: "Yes, on Testnet. A contract account can check its own kind of signature, and Lapse closes its allowances the same way: the account signs the call and a separate account pays the fee. The first signer built in is ML-DSA-65. No wallet holds such a key yet, so the app makes a test key and keeps it in your browser. Ordinary accounts still sign with ed25519.",
+    a: "Yes, on Testnet. A contract account can check its own kind of signature, and Lapse closes its allowances the same way: the account signs the call and a separate account pays the fee. The first signer built in is ML-DSA-65. Wallets that hold such a key are new and each signs in its own format, so Lapse does not connect to them yet: the app makes a test key and keeps it in your browser. Ordinary accounts still sign with ed25519.",
   },
   {
     q: "Does it work on Mainnet?",

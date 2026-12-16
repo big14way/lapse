@@ -10,7 +10,7 @@ When you use a Stellar DeFi app it often asks for an allowance: permission to sp
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14 to 29, 2026).
 
-What is different: other chains have [revoke.cash](https://revoke.cash) for this, and I found no tool on Stellar that lists or closes allowances. Lapse reads them from ledger state with no indexer, shows the date each one ends, and on Testnet closes up to 50 in one transaction through a contract with no admin and no storage.
+What is different: other chains have [revoke.cash](https://revoke.cash) for this, and I found no tool on Stellar that lists or closes allowances. Lapse reads them from ledger state with no indexer, shows the date each one ends, and on Testnet closes up to 50 in one transaction through a contract with no admin and no storage. It does the same for a contract account that signs with ML-DSA-65, the post-quantum signature Stellar added this year.
 
 ## Try it in two minutes
 
@@ -128,7 +128,7 @@ What differs is who signs what:
 
 In the code this is one interface. `prepareOwnerCall` returns the 32-byte payload the owner must sign, a signer turns it into the value the account expects, and `finishOwnerCall` builds the transaction for the fee account ([`packages/core/src/authorize.ts`](packages/core/src/authorize.ts)). The account checks the signature during simulation, so a wrong one is refused before anything is sent.
 
-The first signer is **ML-DSA-65** (FIPS 204), the post-quantum scheme whose verification Protocol 30 "Bell" added for contracts in November 2026. [`contracts/mldsa-account`](contracts/mldsa-account) is a small account contract: it stores one public key at creation and its `__check_auth` verifies an ML-DSA-65 signature over the payload. It has no admin, cannot be upgraded and the key cannot be changed. In the web app, "Post-quantum account" on Testnet creates one, and the same list and the same button then close its allowances with one ML-DSA signature.
+The first signer is **ML-DSA-65** (FIPS 204), the post-quantum scheme whose verification Protocol 30 "Bell" added for contracts in November 2026. [`contracts/mldsa-account`](contracts/mldsa-account) is a small account contract: it stores one public key at creation and its `__check_auth` verifies an ML-DSA-65 signature over the payload. It has no admin, cannot be upgraded and the key cannot be changed. It is the same design as the [ML-DSA Account example](https://github.com/stellar/soroban-examples/tree/main/ml_dsa_account) in `stellar/soroban-examples`: one ML-DSA-65 key, an empty context string, a signature over the 32-byte payload. This one adds a `public_key` getter and its own tests. In the web app, "Post-quantum account" on Testnet creates one, and the same list and the same button then close its allowances with one ML-DSA signature.
 
 Measured on Testnet on December 15, 2026, closing the same six allowances in one transaction:
 
@@ -142,7 +142,8 @@ Creating the account cost 0.077 XLM, once.
 
 Limits, stated plainly:
 
-- No wallet holds an ML-DSA key today, so the web app makes the key itself and keeps it in the browser's storage, next to a throwaway fee account. That is acceptable for test XLM and is why this is Testnet only.
+- Lapse does not connect to a wallet for ML-DSA. Wallets that hold such a key are new (Manatee Wallet is in beta, Nido is on Testnet), and the Stellar docs' [list of post-quantum projects](https://developers.stellar.org/docs/build/quantum-readiness/ecosystem) shows each using its own key size, context string and signature format. So the web app makes the key itself and keeps it in the browser's storage, next to a throwaway fee account. That is acceptable for test XLM and is why this is Testnet only.
+- Reading the allowances of those wallets' accounts works today, because reading needs no signature. Closing them is not built: each needs its own signer behind the interface above.
 - The account contract is not audited. It is a minimal signer for this purpose, not a full smart wallet: one key, no recovery.
 - The account does not extend its own lifetime. A first version did so inside the signature check, and the first call it authorized was charged 2.78 XLM of rent, so that was removed.
 - Ordinary accounts on Stellar sign with ed25519 and Lapse cannot change that. Post-quantum signing is available to contract accounts only.
