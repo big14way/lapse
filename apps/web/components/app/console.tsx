@@ -3,7 +3,7 @@
 import { FileCode2, Infinity as InfinityIcon, ListChecks, Search, TimerReset } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -48,7 +48,6 @@ const PREFERENCE_KEY = "lapse.signer";
 
 /** The tool itself: read an address, list what is open, close what is chosen. */
 export function Console() {
-  const router = useRouter();
   const params = useSearchParams();
   const network: NetworkName = params.get("network") === "testnet" ? "testnet" : "mainnet";
   const addressParam = (params.get("address") ?? "").trim();
@@ -74,9 +73,11 @@ export function Console() {
       if (net === "testnet") query.set("network", "testnet");
       if (address) query.set("address", address);
       const text = query.toString();
-      router.replace(text ? `/app?${text}` : "/app", { scroll: false });
+      // The page is already here and reads follow the URL, so the address bar
+      // changes in place: a round trip to the server could lose what is on screen.
+      window.history.replaceState(null, "", text ? `/app?${text}` : "/app");
     },
-    [addressParam, network, router],
+    [addressParam, network],
   );
 
   /**

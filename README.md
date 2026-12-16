@@ -91,6 +91,54 @@ Not done, or not checked:
 
 The IDs and hashes are also in [`deployments/testnet.json`](deployments/testnet.json).
 
+## How it works
+
+There is no database and no indexer. The web app's server routes call `packages/core`, which talks to the Stellar RPC; the browser holds the keys and does the signing.
+
+Reading an account's allowances:
+
+```mermaid
+flowchart LR
+  B["Browser<br/>lapsehq.vercel.app/app"] -->|"address"| A["/api/allowances<br/>(packages/core)"]
+  A -->|"1. which spenders to check"| R["Registry of (token, spender) pairs<br/>and the account's own approve events"]
+  A -->|"2. getLedgerEntries<br/>up to 200 per request"| L["Stellar RPC<br/>current ledger state"]
+  L -->|"amount, expiry ledger, balance"| A
+  A -->|"token, spender, amount, end date,<br/>balance in reach, can the spender's code change"| B
+```
+
+Closing the ones you choose:
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant S as Signer (wallet, or ML-DSA key in the browser)
+  participant A as Server routes (packages/core)
+  participant R as Stellar RPC
+  participant C as batch-revoke contract
+  participant T as Token contracts
+  B->>A: /api/revoke with the chosen allowances
+  A->>R: simulate
+  A-->>B: unsigned transaction
+  B->>S: sign
+  S-->>B: signature
+  B->>A: /api/submit
+  A->>R: send
+  R->>C: revoke(from, items)
+  C->>C: from.require_auth(), once
+  loop each item
+    C->>T: approve(from, spender, 0, 0)
+  end
+  R-->>B: transaction hash
+```
+
+That is the Testnet path. On Mainnet there is no `batch-revoke`, so `/api/revoke` returns one transaction per allowance, each calling `approve(from, spender, 0, 0)` on the token directly, and the wallet signs each. For a contract account the routes are `/api/owner` instead of `/api/revoke`: the owner signs the call's authorization payload, and a separate fee account signs and pays for the transaction (see "Contract accounts and post-quantum signatures").
+
+| Part | Where |
+| --- | --- |
+| Contracts (Rust, Soroban) | [`contracts/batch-revoke`](contracts/batch-revoke), [`contracts/demo-seed`](contracts/demo-seed), [`contracts/mldsa-account`](contracts/mldsa-account) |
+| Reader, transaction builder, census, command-line tool | [`packages/core`](packages/core) |
+| Web app and its server routes | [`apps/web`](apps/web) |
+
 ## Why a contract
 
 A Stellar transaction carries one contract call. Closing five allowances directly on the tokens takes five transactions and five signatures. The `batch-revoke` contract takes the list and calls `approve(from, spender, 0, 0)` on each token. The account signs once: the token calls sit under the one call it authorized.
@@ -193,7 +241,7 @@ node packages/core/dist/cli.js census --network mainnet \
   --events packages/core/data/approvals.mainnet.jsonl --out /tmp/CENSUS.md
 ```
 
-The counts taken from the events (approvals, accounts, spenders, tokens) come out the same as in [`CENSUS.md`](CENSUS.md). The open allowances are read from the ledger when you run it, so that figure moves: 8,358 on December 15, 8,327 on December 16.
+It writes the report to `/tmp/CENSUS.md` and the numbers to `/tmp/CENSUS.json`, and leaves the files in the repository alone. The counts taken from the events (approvals, accounts, spenders, tokens) come out the same as in [`CENSUS.md`](CENSUS.md). The open allowances are read from the ledger when you run it, so that figure moves: 8,358 on December 15, 8,327 on December 16.
 
 Or run a new census on the current week (it reads a week of events, so allow several minutes):
 
@@ -257,7 +305,7 @@ No code in this repository was written before the submission period opened on De
 
 ## Credits
 
-The photographs on the landing page are from Unsplash, under the Unsplash License. Each one is listed with its photographer and source in [`apps/web/public/photos/CREDITS.md`](apps/web/public/photos/CREDITS.md). The page design follows the layout of the Bastion template on the Framer Marketplace; every word, image and line of code here is this project's own.
+The photographs on the landing page are from Unsplash, under the Unsplash License. Each one is listed with its photographer and source in [`apps/web/public/photos/CREDITS.md`](apps/web/public/photos/CREDITS.md). The page design follows the layout of the Bastion template on the Framer Marketplace; every word, image and line of code here is this project's own. The text faces are Geist and Geist Mono (SIL Open Font License), bundled with the build from the `geist` package, and General Sans, served by Fontshare.
 
 ## Licence
 

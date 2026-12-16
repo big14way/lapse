@@ -294,8 +294,12 @@ async function main(): Promise<void> {
     });
     const outPath = resolve(values.out ?? "CENSUS.md");
     writeFileSync(outPath, report);
-    const jsonPath = resolve(dataDir, `census.${network.name}.json`);
-    mkdirSync(dataDir, { recursive: true });
+    // The numbers go next to a report written elsewhere, so checking the
+    // census does not replace the file the site reads.
+    const jsonPath = values.out
+      ? `${outPath.replace(/\.md$/i, "")}.json`
+      : resolve(dataDir, `census.${network.name}.json`);
+    mkdirSync(dirname(jsonPath), { recursive: true });
     const { expectedOpen, ...counts } = summary;
     writeFileSync(
       jsonPath,
