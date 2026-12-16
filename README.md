@@ -4,6 +4,8 @@ Lapse shows a Stellar account holder every app that can still spend their tokens
 
 When you use a Stellar DeFi app it often asks for an allowance: permission to spend one of your tokens. The permission stays open until its expiry ledger, often months away, and wallets do not list it. Lapse reads the open allowances of an account from the ledger and closes the ones you choose in one transaction.
 
+**Watch the 3-minute demo: [youtu.be/BxYhw9ErvvQ](https://youtu.be/BxYhw9ErvvQ)**
+
 **Try it: [lapsehq.vercel.app](https://lapsehq.vercel.app)**. Paste any Mainnet or Testnet address to see its open allowances; no wallet is needed to look. On [Testnet](https://lapsehq.vercel.app/app?network=testnet) the page can open six demo allowances and close them with one signature, from a wallet or from a post-quantum account it creates for you.
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14 to 29, 2026).
