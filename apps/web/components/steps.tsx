@@ -44,8 +44,8 @@ const STEPS = [
     alt: "A hand signing a sheet of paper with a pen",
     title: "One signature for all of them",
     body: "Your wallet signs one call to the batch contract. Every allowance you ticked is set to zero, or none is.",
-    metric: "0.0186 XLM",
-    metricLabel: "fee measured for 50 on Testnet",
+    metric: "0.0171 XLM",
+    metricLabel: "fee charged for 50 on Testnet",
   },
 ] as const;
 

@@ -59,7 +59,7 @@ export function Bento() {
           </div>
 
           <div className="flex min-h-[260px] flex-col rounded-3xl bg-canvas p-6">
-            <span className="pill w-fit bg-lime px-2.5 py-1 text-[12px] text-ink">0.0186 XLM fee</span>
+            <span className="pill w-fit bg-lime px-2.5 py-1 text-[12px] text-ink">0.0171 XLM fee</span>
             <div className="mt-auto flex flex-col gap-1.5">
               <p className="font-display text-[72px] font-normal leading-none tracking-[-0.04em]">50</p>
               <p className="text-[14px] leading-[1.4] text-muted">

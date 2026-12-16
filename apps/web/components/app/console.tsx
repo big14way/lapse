@@ -4,7 +4,15 @@ import { FileCode2, Infinity as InfinityIcon, ListChecks, Search, TimerReset } f
 import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import { Mark } from "@/components/ui";
 import { api, post } from "@/lib/api";
 import { n, shortAddress } from "@/lib/census";
@@ -254,7 +262,14 @@ export function Console() {
       return next;
     });
 
-  const busy = work.state === "running";
+  // The page is drawn on the server first. Until its script has loaded here,
+  // the buttons stay disabled so that a click is never silently lost.
+  const ready = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const busy = work.state === "running" || !ready;
   const unlimited = findings.filter((finding) => finding.unlimited).length;
   const changeable = findings.filter((finding) => finding.spenderUpgradeFunction).length;
   const lastExpiry = findings.reduce<string | null>(
@@ -274,9 +289,12 @@ export function Console() {
         <div className="card-shadow flex rounded-[10px] bg-white p-1" role="group" aria-label="Network">
           {(["mainnet", "testnet"] as const).map((name) => {
             // A real link, so the switch also works before the page's script has loaded.
+            // An ordinary account exists on both networks. A contract account
+            // belongs to one, so its address is not carried across.
+            const carried = name === network || !addressParam.startsWith("C") ? addressParam : "";
             const query = new URLSearchParams();
             if (name === "testnet") query.set("network", "testnet");
-            if (addressParam) query.set("address", addressParam);
+            if (carried) query.set("address", carried);
             const text = query.toString();
             return (
               <a
@@ -288,7 +306,7 @@ export function Console() {
                   event.preventDefault();
                   if (busy) return;
                   setWork({ state: "none" });
-                  go({ network: name });
+                  go({ network: name, address: carried });
                 }}
                 className="flex h-8 items-center rounded-[7px] px-3.5 text-[13px] font-medium transition-colors duration-300"
                 style={

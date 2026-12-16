@@ -111,7 +111,7 @@ Measured on Testnet on December 15, 2026 with [`scripts/measure-batch.sh`](scrip
 | CPU instructions | 15,271,699 | 400,000,000 |
 | Ledger entries written | 50 | 200 |
 | Bytes written | 15,000 | 132,096 |
-| Fee | 0.0186 XLM | |
+| Fee charged | 0.0171 XLM (0.0186 offered) | |
 
 What runs out first is none of these. Every token publishes an `approve` event for each allowance it changes, and one transaction may emit at most 16,384 bytes of events. 100 approvals of native XLM in one transaction came to 16,536 bytes and failed ([`ebbb740a…6351`](https://stellar.expert/explorer/testnet/tx/ebbb740ae6bfe6501dd1c530ea398a6183cbf839babb1786b54e8adec22d6351)). An asset with a long code publishes a larger event, so the contract accepts 50 items per call and Lapse splits a longer list into several calls. Simulation does not enforce the event limit, which is why the contract does.
 
@@ -185,7 +185,17 @@ node packages/core/dist/cli.js revoke $ME --network testnet \
   | stellar tx send --network testnet
 ```
 
-Repeat the Mainnet census (it reads a week of events, so allow several minutes):
+Check the Mainnet census against the week of events it was made from. The file is in the repository (36,121 approvals, 2.7 MB compressed; SHA-256 of the unpacked file `4fce1968…7dff`):
+
+```sh
+gunzip -k packages/core/data/approvals.mainnet.jsonl.gz
+node packages/core/dist/cli.js census --network mainnet \
+  --events packages/core/data/approvals.mainnet.jsonl --out /tmp/CENSUS.md
+```
+
+The counts taken from the events (approvals, accounts, spenders, tokens) come out the same as in [`CENSUS.md`](CENSUS.md). The open allowances are read from the ledger when you run it, so that figure moves: 8,358 on December 15, 8,327 on December 16.
+
+Or run a new census on the current week (it reads a week of events, so allow several minutes):
 
 ```sh
 node packages/core/dist/cli.js scan --network mainnet --events approvals.jsonl   # the week's approvals and the spender registry

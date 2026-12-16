@@ -143,7 +143,7 @@ export function SignerMenu({
         <button
           type="button"
           onClick={onToggle}
-          disabled={connecting}
+          disabled={connecting || busy}
           aria-expanded={open}
           className="btn btn-primary btn-sm !px-5"
         >

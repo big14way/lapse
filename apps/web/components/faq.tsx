@@ -25,7 +25,7 @@ const QUESTIONS = [
   },
   {
     q: "What does closing cost?",
-    a: "A network fee and nothing else. Closing 50 allowances in one transaction was measured at 0.0186 XLM on Testnet.",
+    a: "A network fee and nothing else. Closing 50 allowances in one transaction was charged 0.0171 XLM on Testnet.",
   },
   {
     q: "Does it work with post-quantum accounts?",
