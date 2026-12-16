@@ -74,7 +74,9 @@ export function SignerChoices({
         <span className="flex flex-col gap-0.5">
           <span className="text-[14px] font-medium leading-[1.3]">{walletLabel}</span>
           <span className={`text-[12px] leading-[1.45] ${sub}`}>
-            An ordinary account in a Stellar wallet such as xBull, Albedo or LOBSTR. Signs with ed25519.
+            {network === "testnet"
+              ? "An ordinary account in a Stellar wallet such as xBull or Albedo. Signs with ed25519. LOBSTR signs for Mainnet only."
+              : "An ordinary account in a Stellar wallet such as xBull, Albedo or LOBSTR. Signs with ed25519."}
           </span>
         </span>
       </button>

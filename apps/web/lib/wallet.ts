@@ -81,19 +81,49 @@ export async function disconnectWallet(network: NetworkName): Promise<void> {
   }
 }
 
+const LABEL: Record<NetworkName, string> = { mainnet: "Mainnet", testnet: "Testnet" };
+
+/**
+ * The network a signed transaction was signed for by the given account, or
+ * null when its signature fits neither. A signature covers the network's
+ * passphrase, so one made for Mainnet is refused on Testnet and the reverse.
+ * Some wallets cannot be told which network to use (LOBSTR signs for Mainnet).
+ */
+export async function signedFor(signedXdr: string, address: string): Promise<NetworkName | null> {
+  const { Keypair, TransactionBuilder } = await import("@stellar/stellar-sdk");
+  const key = Keypair.fromPublicKey(address);
+  for (const name of ["mainnet", "testnet"] as const) {
+    const transaction = TransactionBuilder.fromXDR(signedXdr, PASSPHRASE[name]);
+    const hash = transaction.hash();
+    if (transaction.signatures.some((s) => key.verify(hash, s.signature.toBytes()))) return name;
+  }
+  return null;
+}
+
 /** Asks the wallet to sign one transaction. Throws with a readable message when it does not. */
 export async function signWithWallet(network: NetworkName, address: string, xdr: string): Promise<string> {
   const wallets = await kit(network);
+  let signed: string;
   try {
     const { signedTxXdr } = await wallets.signTransaction(xdr, {
       networkPassphrase: PASSPHRASE[network],
       address,
     });
     if (!signedTxXdr) throw new Error("empty");
-    return signedTxXdr;
+    signed = signedTxXdr;
   } catch {
+    throw new Error(`The wallet did not sign. Check it is unlocked, on ${LABEL[network]}, and try again.`);
+  }
+  // Only a signature that is proven to be for the other network stops here: an
+  // account with other signers can be valid without its own key having signed.
+  const other = await signedFor(signed, address).catch(() => null);
+  if (other && other !== network) {
     throw new Error(
-      `The wallet did not sign. Check it is unlocked, on ${network === "testnet" ? "Testnet" : "Mainnet"}, and try again.`,
+      `The wallet signed for ${LABEL[other]}, so ${LABEL[network]} would refuse it. Nothing was sent. ` +
+        (network === "testnet"
+          ? "LOBSTR signs for Mainnet only: use xBull, Albedo or Varial on Testnet."
+          : "Switch the wallet to Mainnet and try again."),
     );
   }
+  return signed;
 }

@@ -21,7 +21,7 @@ Nothing to install, no wallet and no funds needed.
 3. Click **Choose what to close**, then **Select all**, **Close 6 selected** and **Sign and close 6**. You should see "6 allowances are set to zero" with one transaction hash, and the list empties.
 4. Switch to **Mainnet** and paste any account address. You should see its open allowances, or "No open allowance found". Nothing is signed to look.
 
-With a Stellar wallet on Testnet, **With a wallet** in the same card does steps 2 and 3 from an ordinary account; the account needs test XLM first.
+With a Stellar wallet on Testnet, **With a wallet** in the same card does steps 2 and 3 from an ordinary account; the account needs test XLM first. Use a wallet that can sign for Testnet, such as xBull, Albedo or Varial: LOBSTR signs for Mainnet only.
 
 The same page from a clone, with Node.js 22.12 or newer and pnpm 10:
 
@@ -70,7 +70,7 @@ Everything here was built during the hackathon. What exists:
 Not done, or not checked:
 
 - **Mainnet has no batch contract.** `batch-revoke` is deployed on Testnet only. On Mainnet Lapse reads allowances and builds one closing transaction per allowance, so closing six there takes six signatures.
-- **Wallet extensions were not each clicked through by hand.** Wallet signing goes through Stellar Wallets Kit. The full flow was run in a browser with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The demo video's wallet step was recorded that way. The same close was also run from the command line with a Stellar CLI key (table below).
+- **Wallet extensions were not each clicked through by hand.** Wallet signing goes through Stellar Wallets Kit. The full flow was run in a browser with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The demo video's wallet step was recorded that way. The same close was also run from the command line with a Stellar CLI key (table below). One extension was tried by hand, on December 16: LOBSTR connects and signs, but it signs for Mainnet whatever network is asked for (Stellar Wallets Kit's LOBSTR module says the same), so Testnet refused the transaction. Lapse now checks which network a signature is for before sending and says so. xBull, Albedo and Varial have not been clicked through by hand.
 - **No users yet**, and no security audit of the three contracts.
 - **The reader has a blind spot**, described under "How it finds allowances without an indexer".
 
