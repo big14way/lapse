@@ -1,0 +1,15 @@
+{
+  "network": "mainnet",
+  "note": "No contract of this project is deployed on Mainnet. One allowance was opened for a test and closed through the live site on 2026-12-23.",
+  "owner": "GBWFMBJLEWKXRI6GICH4WZ7L5TYS72M7WWCYAJ3S3PJHGZWV72IR7CCK",
+  "spender": "GCIQVBNJ5JGZBVVKKMTOTMOL7NXQQWDQQ2NRLI2XNOWWYFTKDDZ2FZJH",
+  "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+  "transactions": {
+    "open_one_allowance": "7d41a9feaed68eba07e65a81c66348a1c4bcb130a75b3b6a7b84a18aedd7b14e",
+    "close_with_lapse_lobstr": "b7dc215d69b931d54a258a77bf9fa5d0c1b7578ae6a681de99e52f561fd78e9f"
+  },
+  "feesXlm": {
+    "open": "0.000779",
+    "close": "0.0004441"
+  }
+}

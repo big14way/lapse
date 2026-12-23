@@ -8,7 +8,7 @@ When you swap on a Stellar DEX, lend to a pool or bridge with Circle CCTP, the a
 
 **Try it: [lapsehq.vercel.app](https://lapsehq.vercel.app)**. Paste any address to see its open allowances; no wallet is needed to look. On [Testnet](https://lapsehq.vercel.app/app?network=testnet) the page opens six demo allowances and closes them with one signature, in under a minute with nothing installed.
 
-**Proof:** six allowances closed on Testnet with one wallet signature ([`18f2a19b…33c1`](https://stellar.expert/explorer/testnet/tx/18f2a19b489d52ba74c3b721aa1d91d7d8b41691858361769f6f4c2d3b8233c1)), fifty closed in one transaction ([`deb00e40…a771`](https://stellar.expert/explorer/testnet/tx/deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771)), and a count of the 8,358 allowances open on Mainnet that you can run again ([`CENSUS.md`](CENSUS.md)).
+**Proof:** one allowance closed on Mainnet from the live site with the LOBSTR wallet ([`b7dc215d…8e9f`](https://stellar.expert/explorer/public/tx/b7dc215d69b931d54a258a77bf9fa5d0c1b7578ae6a681de99e52f561fd78e9f)), six closed on Testnet with one wallet signature ([`18f2a19b…33c1`](https://stellar.expert/explorer/testnet/tx/18f2a19b489d52ba74c3b721aa1d91d7d8b41691858361769f6f4c2d3b8233c1)), fifty closed in one transaction ([`deb00e40…a771`](https://stellar.expert/explorer/testnet/tx/deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771)), and a count of the 8,358 allowances open on Mainnet that you can run again ([`CENSUS.md`](CENSUS.md)).
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14 to 29, 2026).
 
@@ -22,7 +22,7 @@ The four scored questions, in the organisers' words, and where to look for about
 
 | Scored | Where to look |
 | --- | --- |
-| Working product: "Does it build, run and do what your README says?" | Steps 1 to 3 of [Try it in a minute](#try-it-in-a-minute) on the live site. The ten transactions under [On Testnet](#on-testnet). `pnpm test` (49 tests) and `cargo test` (20 tests) from a clone. |
+| Working product: "Does it build, run and do what your README says?" | Steps 1 to 3 of [Try it in a minute](#try-it-in-a-minute) on the live site. The ten transactions under [On Testnet](#on-testnet) and the two under [On Mainnet](#on-mainnet). `pnpm test` (49 tests) and `cargo test` (20 tests) from a clone. |
 | Innovation: "Is this new for Stellar, or a real twist on a known idea?" | I found no tool on Stellar that lists or closes allowances ([Why it is needed](#why-it-is-needed)). Fifty are closed with one signature by a contract with no admin and no storage ([Why a contract](#why-a-contract)). The same list and button work for an account that signs with ML-DSA-65, new in Protocol 30 ([Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures)). |
 | Market fit: "Who is it for, and would they actually use it?" | [What is open on Mainnet today](#what-is-open-on-mainnet-today): 8,358 open allowances counted from the ledger, and which apps hold them. [Why it is needed](#why-it-is-needed) says what is not shown yet: Lapse has no users. |
 | Code quality: "Would another developer trust it and build on it?" | [`packages/core`](packages/core) is a library and a command-line tool with its own tests. CI runs on every push. The limits were measured and are in [Why a contract](#why-a-contract). |
@@ -86,8 +86,8 @@ Everything here was built during the hackathon. What exists:
 
 Not done, or not checked:
 
-- **Mainnet has no batch contract.** `batch-revoke` is deployed on Testnet only. On Mainnet Lapse reads allowances and builds one closing transaction per allowance, so closing six there takes six signatures.
-- **Only two wallet extensions were tried by hand.** Wallet signing goes through Stellar Wallets Kit. On December 16 the whole flow was clicked through on the live site with the xBull extension: six allowances opened and then closed, one signature each (table below). LOBSTR was tried the same day: it connects and signs, but it signs for Mainnet whatever network is asked for (Stellar Wallets Kit's LOBSTR module says the same), so Testnet refused the transaction; Lapse now checks which network a signature is for before sending and says so. Albedo, Varial, Rabet and Hana have not been tried by hand. The demo video's wallet step was recorded earlier with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The same close was also run from the command line with a Stellar CLI key (table below).
+- **Mainnet has no batch contract.** `batch-revoke` is deployed on Testnet only. On Mainnet Lapse reads allowances and builds one closing transaction per allowance, so closing six there takes six signatures. One such close has been run for real ([On Mainnet](#on-mainnet)); closing several in a row on Mainnet has not.
+- **Only two wallet extensions were tried by hand.** Wallet signing goes through Stellar Wallets Kit. On December 16 the whole flow was clicked through on the live site with the xBull extension: six allowances opened and then closed, one signature each (table below). LOBSTR was tried the same day: it connects and signs, but it signs for Mainnet whatever network is asked for (Stellar Wallets Kit's LOBSTR module says the same), so Testnet refused the transaction; Lapse now checks which network a signature is for before sending and says so. On December 23 LOBSTR signed the Mainnet close below. Albedo, Varial, Rabet and Hana have not been tried by hand. The demo video's wallet step was recorded earlier with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The same close was also run from the command line with a Stellar CLI key (table below).
 - **No users yet**, and no security audit of the three contracts.
 - **Most spenders have no name.** 39 of the 48 spender contracts are not in the public directory, the largest one included, so those rows show an address only.
 - **The reader has a blind spot**, described under "How it finds allowances without an indexer".
@@ -110,6 +110,17 @@ Not done, or not checked:
 | The same 6 closed, one ML-DSA-65 signature | [`390ea177…92db`](https://stellar.expert/explorer/testnet/tx/390ea1771fbc256e4cdfbf92cdcf7e2191ed7405f23ba98495e9b577502692db) |
 
 The IDs and hashes are also in [`deployments/testnet.json`](deployments/testnet.json).
+
+## On Mainnet
+
+No contract of this project is deployed on Mainnet. Reading is live there, and on December 23, 2026 one allowance was closed there through the live site, from my own account with the LOBSTR wallet extension.
+
+| | |
+| --- | --- |
+| An allowance opened for the test: 0.1 XLM from my account to a second address of mine, for one day | [`7d41a9fe…b14e`](https://stellar.expert/explorer/public/tx/7d41a9feaed68eba07e65a81c66348a1c4bcb130a75b3b6a7b84a18aedd7b14e) |
+| Lapse listed it, and one LOBSTR signature on [lapsehq.vercel.app](https://lapsehq.vercel.app/app?network=mainnet) set it to zero | [`b7dc215d…8e9f`](https://stellar.expert/explorer/public/tx/b7dc215d69b931d54a258a77bf9fa5d0c1b7578ae6a681de99e52f561fd78e9f) |
+
+The opening transaction was built outside the app and signed in the same wallet, because Lapse does not open allowances on Mainnet. The spender is an address Lapse had never seen; it was found through the account's own recent `approve` event. The close cost 0.0004441 XLM in fees. Both hashes are in [`deployments/mainnet.json`](deployments/mainnet.json).
 
 ## How it works
 
@@ -328,7 +339,7 @@ The requirements are quoted from the hackathon's [Details](https://dorahacks.io/
 | "A public GitHub, GitLab or Bitbucket repository with your full source code" | This repository: contracts, library, command-line tool and web app |
 | "A clear README: what it does, who it is for, and how to run it" | First paragraph, [Why it is needed](#why-it-is-needed), [How to run](#how-to-run) |
 | "If something is unfinished or mocked, say so" | "Not done, or not checked" under [Status](#status), and the limits under [Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures) |
-| "Something that runs on Stellar ... Include your contract IDs or a few transaction hashes" | [On Testnet](#on-testnet): two contract IDs and ten transactions; Mainnet is read-only |
+| "Something that runs on Stellar ... Include your contract IDs or a few transaction hashes" | [On Testnet](#on-testnet): two contract IDs and ten transactions. [On Mainnet](#on-mainnet): two transactions, no contract |
 | "Setup steps, any environment variables (no secrets) and the one command that starts your demo" or "a live link" | [How to run](#how-to-run); live at [lapsehq.vercel.app](https://lapsehq.vercel.app), steps under [Try it in a minute](#try-it-in-a-minute) |
 | "Only work done during the hackathon is scored" | [Work done before the hackathon](#work-done-before-the-hackathon); the first commit is dated December 15, 2026 |
 | The four scored questions | [For judges](#for-judges), near the top |
