@@ -7,13 +7,16 @@ import {
   cursorLedger,
   decodeApproveEvent,
   emptyRegistry,
+  fetchNames,
   formatAmount,
   I128_MAX,
   inParallel,
   instanceKey,
   itemToScVal,
   mergeEvents,
+  nameIndex,
   NETWORKS,
+  parseDirectoryEntry,
   planRevoke,
   registrySpenders,
   registryTokens,
@@ -436,5 +439,40 @@ describe("demo", () => {
       "token",
     ]);
     expect((scValToNative(value) as { amount: bigint }).amount).toBe(70n);
+  });
+});
+
+describe("published names", () => {
+  const id = "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL";
+
+  it("reads a directory entry for the address asked about", () => {
+    expect(
+      parseDirectoryEntry(id, { address: id, name: " Circle  CCTP ", domain: "Circle.com", tags: ["application"] }),
+    ).toEqual({ id, name: "Circle CCTP", domain: "circle.com" });
+  });
+
+  it("refuses an entry for another address, an empty name and a domain that is not one", () => {
+    expect(parseDirectoryEntry(id, { address: "GOTHER", name: "Circle CCTP" })).toBeNull();
+    expect(parseDirectoryEntry(id, { address: id, name: "   " })).toBeNull();
+    expect(parseDirectoryEntry(id, { error: "Not found", status: 404 })).toBeNull();
+    expect(parseDirectoryEntry(id, { address: id, name: "X", domain: "javascript:alert(1)" })).toEqual({
+      id,
+      name: "X",
+      domain: null,
+    });
+  });
+
+  it("keeps only the addresses the directory knows, and asks for each once", async () => {
+    const asked: string[] = [];
+    const fetcher = (async (url: string | URL | Request) => {
+      asked.push(String(url));
+      return String(url).endsWith(id)
+        ? new Response(JSON.stringify({ address: id, name: "Circle CCTP", domain: "circle.com" }))
+        : new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
+    }) as typeof fetch;
+    const names = await fetchNames([id, "CUNKNOWN"], { fetcher });
+    expect(names).toEqual([{ id, name: "Circle CCTP", domain: "circle.com" }]);
+    expect(asked).toHaveLength(2);
+    expect(nameIndex(names).get(id)?.name).toBe("Circle CCTP");
   });
 });

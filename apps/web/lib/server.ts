@@ -5,14 +5,18 @@ import {
   emptyRegistry,
   formatAmount,
   inspectAccount,
+  nameIndex,
   tokenLabel,
+  type AddressName,
   type Inspection,
+  type NameFile,
   type NetworkConfig,
   type Pair,
   type Registry,
   type SpenderInfo,
   type TokenInfo,
 } from "@lapse/core";
+import namesMainnet from "@lapse/core/data/names.mainnet.json";
 import registryMainnet from "@lapse/core/data/registry.mainnet.json";
 import spendersMainnet from "@lapse/core/data/spenders.mainnet.json";
 import tokensMainnet from "@lapse/core/data/tokens.mainnet.json";
@@ -36,6 +40,15 @@ const spenders: Record<NetworkName, Map<string, SpenderInfo>> = {
 
 const tokens: Record<NetworkName, Map<string, TokenInfo>> = {
   mainnet: new Map((tokensMainnet as TokenInfo[]).map((info) => [info.id, info])),
+  testnet: new Map(),
+};
+
+/**
+ * Published names for spenders, saved by `lapse names` from StellarExpert's
+ * public directory. The directory covers Mainnet only.
+ */
+const names: Record<NetworkName, Map<string, AddressName>> = {
+  mainnet: nameIndex((namesMainnet as NameFile).names),
   testnet: new Map(),
 };
 
@@ -98,6 +111,8 @@ export function toView(network: NetworkConfig, report: Inspection): InspectionVi
         tokenLabel: tokenLabel(token, finding.token),
         decimals,
         spender: finding.spender,
+        spenderName: names[network.name].get(finding.spender)?.name ?? null,
+        spenderDomain: names[network.name].get(finding.spender)?.domain ?? null,
         spenderKind: spender?.kind ?? (finding.spender.startsWith("C") ? "contract" : "account"),
         spenderUpgradeFunction: spender?.upgradeFunction ?? null,
         spenderInterfaceRead: spender?.functions != null,

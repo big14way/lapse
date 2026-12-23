@@ -10,6 +10,7 @@ import { NETWORKS, type NetworkName } from "./networks.js";
 import { readBalances } from "./balances.js";
 import { summarize } from "./census.js";
 import { inspectAccount } from "./inspect.js";
+import { DIRECTORY_URL, fetchNames, nameIndex, type AddressName, type NameFile } from "./names.js";
 import { emptyRegistry, mergeEvents, registrySpenders, registryTokens, type Registry } from "./registry.js";
 import { readSpender, type SpenderInfo } from "./spenders.js";
 import { openStats, renderCensus, surveySpenders } from "./report.js";
@@ -32,6 +33,11 @@ const USAGE = `Usage:
   lapse spenders [--network testnet|mainnet] [--registry <file>]
       Reads the interface of every spender in the registry and records
       which of them can have their code replaced.
+
+  lapse names [--network mainnet] [--registry <file>]
+      Asks StellarExpert's public directory for a published name for every
+      spender in the registry and saves the ones it has, so a list can show
+      "Circle CCTP" beside the address. The directory covers Mainnet.
 
   lapse tokens [--network testnet|mainnet] [--registry <file>]
       Reads the symbol and decimals of every token in the registry and saves
@@ -71,6 +77,12 @@ function loadSpenders(path: string): Map<string, SpenderInfo> {
   if (!existsSync(path)) return new Map();
   const infos = JSON.parse(readFileSync(path, "utf8")) as SpenderInfo[];
   return new Map(infos.map((info) => [info.id, info]));
+}
+
+/** Reads the published names saved by "lapse names". */
+function loadNames(path: string): Map<string, AddressName> {
+  if (!existsSync(path)) return new Map();
+  return nameIndex((JSON.parse(readFileSync(path, "utf8")) as NameFile).names);
 }
 
 /** Reads token details saved by "lapse tokens". */
@@ -117,6 +129,7 @@ async function main(): Promise<void> {
   const registryPath = values.registry ? resolve(values.registry) : defaultRegistryPath(network.name);
   const spendersPath = resolve(dataDir, `spenders.${network.name}.json`);
   const tokensPath = resolve(dataDir, `tokens.${network.name}.json`);
+  const namesPath = resolve(dataDir, `names.${network.name}.json`);
   const server = new rpc.Server(network.rpcUrl);
 
   if (command === "allowances") {
@@ -126,11 +139,13 @@ async function main(): Promise<void> {
       knownSpenders: loadSpenders(spendersPath),
       knownTokens: loadTokens(tokensPath),
     });
+    const names = loadNames(namesPath);
 
     if (values.json) {
       const findings = report.findings.map((finding) => ({
         ...finding,
         tokenLabel: tokenLabel(report.tokens.get(finding.token), finding.token),
+        spenderName: names.get(finding.spender)?.name ?? null,
         spenderUpgradeFunction: report.spenders.get(finding.spender)?.upgradeFunction ?? null,
       }));
       process.stdout.write(`${JSON.stringify(findings, plain, 2)}\n`);
@@ -148,13 +163,30 @@ async function main(): Promise<void> {
       const expiry = finding.expiresAt
         ? `until ledger ${finding.liveUntilLedger} (~${finding.expiresAt.toISOString().slice(0, 10)})`
         : "expiry unknown";
-      console.log(`  ${amount} ${label}  ->  ${finding.spender}  ${expiry}`);
+      const named = names.get(finding.spender);
+      const who = named ? `${named.name} (${finding.spender})` : finding.spender;
+      console.log(`  ${amount} ${label}  ->  ${who}  ${expiry}`);
       if (finding.inReach !== null) {
         console.log(`      in reach now: ${formatAmount(finding.inReach, decimals)} ${label}`);
       }
       const upgrade = report.spenders.get(finding.spender)?.upgradeFunction;
       if (upgrade) console.log(`      this spender's code can be replaced (function "${upgrade}")`);
     }
+    return;
+  }
+
+  if (command === "names") {
+    if (network.name !== "mainnet") throw new Error("the directory names Mainnet addresses: use --network mainnet");
+    const ids = registrySpenders(loadRegistry(registryPath, network.name));
+    const names = await fetchNames(ids, {
+      pauseMs: 250,
+      onProgress: (done) => process.stderr.write(`\r  spender ${done} of ${ids.length}`),
+    });
+    process.stderr.write("\n");
+    const file: NameFile = { source: DIRECTORY_URL, readAt: new Date().toISOString(), names };
+    mkdirSync(dirname(namesPath), { recursive: true });
+    writeFileSync(namesPath, `${JSON.stringify(file, null, 2)}\n`);
+    console.log(`${names.length} of ${ids.length} spenders have a published name: ${namesPath}`);
     return;
   }
 

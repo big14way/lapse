@@ -9,6 +9,10 @@ export interface FindingView {
   tokenLabel: string;
   decimals: number | null;
   spender: string;
+  /** The name StellarExpert's public directory lists for the spender, when it lists one. */
+  spenderName: string | null;
+  /** The website that directory lists for it. */
+  spenderDomain: string | null;
   /** "account" when someone holds the spender's key, "contract" when code decides. */
   spenderKind: "account" | "contract";
   /** The function that can replace the spender's code, when its interface has one. */

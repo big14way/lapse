@@ -127,7 +127,7 @@ export function Row({
             disabled={disabled}
             onChange={onCheck}
             className="peer sr-only"
-            aria-label={`Select the ${finding.tokenLabel} allowance of ${shortAddress(finding.spender)}`}
+            aria-label={`Select the ${finding.tokenLabel} allowance of ${finding.spenderName ?? shortAddress(finding.spender)}`}
           />
           <span
             className="grid size-5 place-items-center rounded-md text-white transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-violet"
@@ -146,7 +146,10 @@ export function Row({
               {finding.unlimited ? "Any amount of" : finding.amountText} {finding.tokenLabel}
             </span>
             <span className="font-normal text-muted">to</span>
-            <span className="font-mono text-[13px]">{shortAddress(finding.spender)}</span>
+            {finding.spenderName ? <span>{finding.spenderName}</span> : null}
+            <span className={finding.spenderName ? "font-mono text-[12px] font-normal text-muted" : "font-mono text-[13px]"}>
+              {shortAddress(finding.spender)}
+            </span>
           </p>
           <p className="text-[13px] leading-[1.45] text-muted">
             Until {dateText(finding.expiresAt)}
@@ -198,6 +201,13 @@ export function Row({
                   <span className="truncate">{finding.spender}</span>
                   <ArrowUpRight size={13} className="shrink-0" />
                 </a>
+                {finding.spenderName ? (
+                  <p className="text-ink">
+                    Listed as {finding.spenderName}
+                    {finding.spenderDomain ? ` (${finding.spenderDomain})` : ""} in StellarExpert&apos;s public
+                    directory. A name says who the address is listed as, not that it is safe.
+                  </p>
+                ) : null}
                 <p className="text-muted">
                   {finding.spenderKind === "account"
                     ? "An ordinary account: whoever holds its key can move the tokens."

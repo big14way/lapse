@@ -9,6 +9,7 @@ export * from "./find.js";
 export * from "./inspect.js";
 export * from "./keys.js";
 export * from "./mldsa.js";
+export * from "./names.js";
 export * from "./networks.js";
 export * from "./pace.js";
 export * from "./registry.js";
