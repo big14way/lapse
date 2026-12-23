@@ -1,20 +1,35 @@
 # Lapse
 
-Lapse shows a Stellar account holder every app that can still spend their tokens, for how much and until which ledger, and switches them all off with one signature.
+Lapse shows anyone who has swapped, lent or bridged from their own Stellar account every app that can still spend their tokens, for how much and until which ledger, and switches them all off with one signature.
 
-When you use a Stellar DeFi app it often asks for an allowance: permission to spend one of your tokens. The permission stays open until its expiry ledger, often months away, and wallets do not list it. Lapse reads the open allowances of an account from the ledger, on Mainnet and Testnet, and closes the ones you choose. On Testnet that is one transaction and one signature for all of them. On Mainnet the batch contract is not deployed, so each allowance is closed with its own transaction.
+When you swap on a Stellar DEX, lend to a pool or bridge with Circle CCTP, the app often asks for an allowance: permission to spend one of your tokens. It stays open until the expiry ledger the app chose, and there is not yet one place to see them all. Lapse reads an account's open allowances from the ledger, on Mainnet and Testnet, and closes the ones you choose: all of them with one signature on Testnet, one transaction each on Mainnet, where the batch contract is not deployed.
 
 **Watch the 3-minute demo: [youtu.be/BxYhw9ErvvQ](https://youtu.be/BxYhw9ErvvQ)**
 
-**Try it: [lapsehq.vercel.app](https://lapsehq.vercel.app)**. Paste any Mainnet or Testnet address to see its open allowances; no wallet is needed to look. On [Testnet](https://lapsehq.vercel.app/app?network=testnet) the page can open six demo allowances and close them with one signature, from a wallet or from a post-quantum account it creates for you.
+**Try it: [lapsehq.vercel.app](https://lapsehq.vercel.app)**. Paste any address to see its open allowances; no wallet is needed to look. On [Testnet](https://lapsehq.vercel.app/app?network=testnet) the page opens six demo allowances and closes them with one signature, in under a minute with nothing installed.
+
+**Proof:** six allowances closed on Testnet with one wallet signature ([`18f2a19b…33c1`](https://stellar.expert/explorer/testnet/tx/18f2a19b489d52ba74c3b721aa1d91d7d8b41691858361769f6f4c2d3b8233c1)), fifty closed in one transaction ([`deb00e40…a771`](https://stellar.expert/explorer/testnet/tx/deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771)), and a count of the 8,358 allowances open on Mainnet that you can run again ([`CENSUS.md`](CENSUS.md)).
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14 to 29, 2026).
 
-What is different: other chains have [revoke.cash](https://revoke.cash) for this, and I found no tool on Stellar that lists or closes allowances. Lapse reads them from ledger state with no indexer, shows the date each one ends, and on Testnet closes up to 50 in one transaction through a contract with no admin and no storage. It does the same for a contract account that signs with ML-DSA-65, the post-quantum signature Stellar added this year.
+## What is different
 
-## Try it in two minutes
+Other chains have [revoke.cash](https://revoke.cash) for this, and I found no tool on Stellar that lists or closes allowances. Lapse reads them from ledger state with no indexer, shows the date each one ends and the app behind the spender where one is published, and on Testnet closes up to 50 in one transaction through a contract with no admin and no storage. It does the same for a contract account that signs with ML-DSA-65, the post-quantum signature Stellar added this year.
 
-Nothing to install, no wallet and no funds needed.
+## For judges
+
+The four scored questions, in the organisers' words, and where to look for about a minute each.
+
+| Scored | Where to look |
+| --- | --- |
+| Working product: "Does it build, run and do what your README says?" | Steps 1 to 3 of [Try it in a minute](#try-it-in-a-minute) on the live site. The ten transactions under [On Testnet](#on-testnet). `pnpm test` (49 tests) and `cargo test` (20 tests) from a clone. |
+| Innovation: "Is this new for Stellar, or a real twist on a known idea?" | I found no tool on Stellar that lists or closes allowances ([Why it is needed](#why-it-is-needed)). Fifty are closed with one signature by a contract with no admin and no storage ([Why a contract](#why-a-contract)). The same list and button work for an account that signs with ML-DSA-65, new in Protocol 30 ([Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures)). |
+| Market fit: "Who is it for, and would they actually use it?" | [What is open on Mainnet today](#what-is-open-on-mainnet-today): 8,358 open allowances counted from the ledger, and which apps hold them. [Why it is needed](#why-it-is-needed) says what is not shown yet: Lapse has no users. |
+| Code quality: "Would another developer trust it and build on it?" | [`packages/core`](packages/core) is a library and a command-line tool with its own tests. CI runs on every push. The limits were measured and are in [Why a contract](#why-a-contract). |
+
+## Try it in a minute
+
+Nothing to install, no wallet and no funds needed. On December 23, 2026 steps 1 to 3 took 47 seconds in a browser that had never opened the site.
 
 1. Open [lapsehq.vercel.app/app?network=testnet](https://lapsehq.vercel.app/app?network=testnet).
 2. In the dark "Try it on Testnet" card, click **With a post-quantum account**. The page creates a contract account and opens six demo allowances. You should see a list of six rows, each with a token, a spender, an amount and an end date, and a link to the transaction that opened them.
@@ -44,11 +59,13 @@ From the census in [`CENSUS.md`](CENSUS.md), run on 2026-12-15 over the 7 days o
 
 Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 153 allowances, 39 of them unlimited. The census also read the code interface of every spender. 11 of the 45 spender contracts have a function that replaces their own code, and those 11 hold **8,312 of the 8,358 open allowances**. An allowance is given to an address, not to the code that runs there today, so these are permissions to whatever those contracts become. Lapse marks them.
 
+Who the spenders are: StellarExpert's public directory has a name for 9 of the 48, and Lapse shows it beside the address. Among them are Circle CCTP (296 accounts approved it in the census week, 68 of those allowances were still open), AXIS DEX (8 open), SoroSwap Router and six BLNT and Comet pools. CCTP and AXIS both reached Stellar this year, and one of the open allowances is on USDT0. Together the named spenders hold 87 of the 8,358 open allowances. The largest spender, the one with 8,205, has no published name.
+
 No theft through an allowance is known on Stellar. Lapse is for seeing what you have agreed to and closing what you no longer want.
 
 ## Why it is needed
 
-- **An allowance can be granted without being shown.** Varial, the Stellar Development Foundation's wallet ([called Freighter until this year](https://stellar.org/blog/foundation-news/freighter-is-now-varial)), has an issue open since August 2026 that says allowance grants are "rendered nowhere" on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), raised from a security report). After signing, I found no wallet screen that lists what is still open.
+- **The wallet team already has the first half on its list.** Varial, the Stellar Development Foundation's wallet ([called Freighter until this year](https://stellar.org/blog/foundation-news/freighter-is-now-varial)), has an open issue to show what a transaction exposes, allowance grants included, on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), open since August 2026). That covers the moment of signing. Lapse covers what comes after: the list of what is still open, and closing it. I posted Lapse on that issue as a reference a wallet could build its own list from; there is no reply yet.
 - **Closing them is slow.** One contract call fits in a Stellar transaction, so an account with six open allowances signs six times to close them.
 - **Other chains already have this tool.** On Ethereum and other EVM chains, [revoke.cash](https://revoke.cash) lists and closes allowances. Lapse is that idea for Stellar. Before building I searched GitHub, the Stellar ecosystem project list and the web for one on Stellar and found none. What is specific to Stellar: an allowance ends at a ledger, so Lapse shows the date; closing many needs the batch contract; and the list is read from ledger state without an indexer.
 
@@ -62,7 +79,7 @@ Everything here was built during the hackathon. What exists:
 | --- | --- |
 | `contracts/batch-revoke`: closes up to 50 allowances in one call | Deployed on Testnet, with tests |
 | `contracts/demo-seed`: Testnet helper that opens allowances to close | Deployed on Testnet, with tests |
-| `packages/core`: finds an account's open allowances and builds the transactions that close them | Working on Testnet, with tests and a command-line tool |
+| `packages/core`: finds an account's open allowances, names the spenders that have a published name and builds the transactions that close them | Working on Testnet and, for reading, on Mainnet, with tests and a command-line tool |
 | `contracts/mldsa-account`: a contract account that authorizes with an ML-DSA-65 key | Code uploaded on Testnet, with tests. Not audited |
 | `apps/web`: the web app | Live at [lapsehq.vercel.app](https://lapsehq.vercel.app): check an address on Testnet or Mainnet, list what is open, close it from a wallet or from an ML-DSA account (Testnet) |
 | Mainnet census of open allowances | Done: [`CENSUS.md`](CENSUS.md), reproducible with `lapse census` |
@@ -72,6 +89,7 @@ Not done, or not checked:
 - **Mainnet has no batch contract.** `batch-revoke` is deployed on Testnet only. On Mainnet Lapse reads allowances and builds one closing transaction per allowance, so closing six there takes six signatures.
 - **Only two wallet extensions were tried by hand.** Wallet signing goes through Stellar Wallets Kit. On December 16 the whole flow was clicked through on the live site with the xBull extension: six allowances opened and then closed, one signature each (table below). LOBSTR was tried the same day: it connects and signs, but it signs for Mainnet whatever network is asked for (Stellar Wallets Kit's LOBSTR module says the same), so Testnet refused the transaction; Lapse now checks which network a signature is for before sending and says so. Albedo, Varial, Rabet and Hana have not been tried by hand. The demo video's wallet step was recorded earlier with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The same close was also run from the command line with a Stellar CLI key (table below).
 - **No users yet**, and no security audit of the three contracts.
+- **Most spenders have no name.** 39 of the 48 spender contracts are not in the public directory, the largest one included, so those rows show an address only.
 - **The reader has a blind spot**, described under "How it finds allowances without an indexer".
 
 ## On Testnet
@@ -221,6 +239,8 @@ The RPC keeps events for about seven days, but an allowance can stay open for mo
 
 So an allowance granted months ago is found as long as its spender has been seen once by anyone. What Lapse cannot find is an allowance to a spender that never appears in the registry or in the account's own recent events.
 
+The name beside a spender is not Lapse's own judgment. `lapse names` asks [StellarExpert's public directory](https://stellar.expert/directory) about every spender in the registry and saves the answers to [`packages/core/data/names.mainnet.json`](packages/core/data/names.mainnet.json) with the time they were read, so listing an account makes no extra request. On December 23, 2026 the directory named 9 of the 48. A name says who an address is listed as, not that it is safe, and the page says so. The directory covers Mainnet, so Testnet rows show addresses only.
+
 ## How to run
 
 Requirements: [Node.js](https://nodejs.org) 22.12 or newer with [pnpm](https://pnpm.io) 10, and for the contracts [Rust](https://www.rust-lang.org/tools/install) with the `wasm32v1-none` target and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli/install-cli) 30 or newer.
@@ -264,6 +284,7 @@ Or run a new census on the current week (it reads a week of events, so allow sev
 ```sh
 node packages/core/dist/cli.js scan --network mainnet --events approvals.jsonl   # the week's approvals and the spender registry
 node packages/core/dist/cli.js spenders --network mainnet                        # which spenders can replace their code
+node packages/core/dist/cli.js names --network mainnet                           # which spenders have a published name
 node packages/core/dist/cli.js census --network mainnet --events approvals.jsonl # checks ledger state, writes CENSUS.md
 ```
 
@@ -307,13 +328,10 @@ The requirements are quoted from the hackathon's [Details](https://dorahacks.io/
 | "A public GitHub, GitLab or Bitbucket repository with your full source code" | This repository: contracts, library, command-line tool and web app |
 | "A clear README: what it does, who it is for, and how to run it" | First paragraph, [Why it is needed](#why-it-is-needed), [How to run](#how-to-run) |
 | "If something is unfinished or mocked, say so" | "Not done, or not checked" under [Status](#status), and the limits under [Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures) |
-| "Something that runs on Stellar ... Include your contract IDs or a few transaction hashes" | [On Testnet](#on-testnet): two contract IDs and eight transactions; Mainnet is read-only |
-| "Setup steps, any environment variables (no secrets) and the one command that starts your demo" or "a live link" | [How to run](#how-to-run); live at [lapsehq.vercel.app](https://lapsehq.vercel.app), steps under [Try it in two minutes](#try-it-in-two-minutes) |
+| "Something that runs on Stellar ... Include your contract IDs or a few transaction hashes" | [On Testnet](#on-testnet): two contract IDs and ten transactions; Mainnet is read-only |
+| "Setup steps, any environment variables (no secrets) and the one command that starts your demo" or "a live link" | [How to run](#how-to-run); live at [lapsehq.vercel.app](https://lapsehq.vercel.app), steps under [Try it in a minute](#try-it-in-a-minute) |
 | "Only work done during the hackathon is scored" | [Work done before the hackathon](#work-done-before-the-hackathon); the first commit is dated December 15, 2026 |
-| Working product | Live site, Testnet transactions, `pnpm test` and `cargo test` |
-| Innovation | "What is different" above; [Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures) |
-| Market fit | [What is open on Mainnet today](#what-is-open-on-mainnet-today) and [Why it is needed](#why-it-is-needed), including what is not shown yet |
-| Code quality | Tests for all three contracts and the library, CI on every push, measured limits in [Why a contract](#why-a-contract) |
+| The four scored questions | [For judges](#for-judges), near the top |
 
 ## Work done before the hackathon
 
