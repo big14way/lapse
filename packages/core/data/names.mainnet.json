@@ -1,6 +1,6 @@
 {
   "source": "https://api.stellar.expert/explorer/directory",
-  "readAt": "2026-12-23T19:00:26.179Z",
+  "readAt": "2026-12-25T10:31:33.000Z",
   "names": [
     {
       "id": "CA5HX3D47PQZWC2E7VWXCKH4534P2NOJEOIXAWU47MI4QV2FQUYY3FLC",
@@ -36,6 +36,11 @@
       "id": "CAUTPSQDAJEUV5XEU3EXFVYRGDJLEJGVTFJCFZCSPTDCREAMZ573VF4D",
       "name": "BLNT V3 YieldBlent Pool",
       "domain": "blnt.trade"
+    },
+    {
+      "id": "CB37QM6EHVBDDNK7MAVQESV7WPLKV6G36TR7MHAOYWPZXLPQUWSDOK4E",
+      "name": "Aquarius Pool",
+      "domain": "aqua.network"
     },
     {
       "id": "CDEXKHTLZ24O7OIKNCUMA6I4KFINHOQQAHZ3RNYUH3THVKAFDLOGAXIS",

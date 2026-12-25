@@ -21,6 +21,13 @@
     "decimals": 7
   },
   {
+    "id": "CAESLMGW5LYTIEJI7FJHK6SFSWRELLNVX5Q4WR4UZEALMTRWQDBKDPAG",
+    "isStellarAsset": true,
+    "symbol": "VELO",
+    "name": "VELO:GDM4RQUQQUVSKQA7S6EM7XBZP3FCGH4Q7CL6TABQ7B2BEJ5ERARM2M5M",
+    "decimals": 7
+  },
+  {
     "id": "CAHEJBIIOSBMQ63EHITPRM65FCHRRZFEWQ4YAAZ3OJQT2MPHGPGV5RZY",
     "isStellarAsset": true,
     "symbol": "AUSD",
@@ -56,10 +63,31 @@
     "decimals": 7
   },
   {
+    "id": "CB44W727WSLHPXJ47A6DHF5D34RKWSOZAMEDXO3CF5TEEEQ2ZX4V3VRI",
+    "isStellarAsset": false,
+    "symbol": "EURAU",
+    "name": "AllUnity EUR",
+    "decimals": 6
+  },
+  {
     "id": "CBDLWVH4GAW22DEM547YB7GYUIKOOY7KCYB5UNKNYMBXT2CKTB3QL4P5",
     "isStellarAsset": true,
     "symbol": "AUSD1",
     "name": "AUSD1:GD22DSWVHBI4HZQHTHUUYRVTNQTQFMJLFJ2N35R57Q2PK52ZWRNQ2Z3H",
+    "decimals": 7
+  },
+  {
+    "id": "CBEFW4IKKVB5KAX7QJAOHZUY77X5M6TRHE7ER6V75WESMAG7SSJBWP4R",
+    "isStellarAsset": true,
+    "symbol": "grBENJI",
+    "name": "grBENJI:GA3ZBL3LBRKOF7CZ6MCA7JLPHWQCGYCCGKH4GVWNEDZOXW4IPXFGN2FQ",
+    "decimals": 7
+  },
+  {
+    "id": "CBHBD77PWZ3AXPQVYVDBHDKEMVNOR26UZUZHWCB6QC7J5SETQPRUQAS4",
+    "isStellarAsset": true,
+    "symbol": "SSLX",
+    "name": "SSLX:GBHFGY3ZNEJWLNO4LBUKLYOCEK4V7ENEBJGPRHHX7JU47GWHBREH37UR",
     "decimals": 7
   },
   {
@@ -77,10 +105,24 @@
     "decimals": 7
   },
   {
+    "id": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+    "isStellarAsset": true,
+    "symbol": "USTRY",
+    "name": "USTRY:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+    "decimals": 7
+  },
+  {
     "id": "CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF",
     "isStellarAsset": true,
     "symbol": "USDT0",
     "name": "USDT0:GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q",
+    "decimals": 7
+  },
+  {
+    "id": "CBZAURTT3AEFWR6DFMDA5U6RD72HYRXSPHUM3C3JRDW4LNVDQRKTRQLQ",
+    "isStellarAsset": true,
+    "symbol": "BLNT",
+    "name": "BLNT:GBRDT5KNVHGUNRK432N2HDQLXLA33KAFXSNXLUUFZOZEJF2C76HI4UZC",
     "decimals": 7
   },
   {
@@ -102,6 +144,13 @@
     "isStellarAsset": true,
     "symbol": "SCOP",
     "name": "SCOP:GC6OYQJIZF3HFXCYPFCBXYXNGIBQ4TNSFUBUXQJOZWIP6F3YZK4QH3VQ",
+    "decimals": 7
+  },
+  {
+    "id": "CCKCKCPHYVXQD4NECBFJTFSCU2AMSJGCNG4O6K4JVRE2BLPR7WNDBQIQ",
+    "isStellarAsset": true,
+    "symbol": "SHX",
+    "name": "SHX:GDSTRSHXHGJ7ZIVRBXEYE5Q74XUVCUSEKEBR7UCHEUUEK72N7I7KJ6JH",
     "decimals": 7
   },
   {
@@ -158,6 +207,13 @@
     "isStellarAsset": true,
     "symbol": "XUSDT",
     "name": "XUSDT:GAOJFTFC3UXJYKQSD5QTUD6XHAZ737VUQUILPPQ63O6WDX2MQCORPNZV",
+    "decimals": 7
+  },
+  {
+    "id": "CDYEOOVL6WV4JRY45CXQKOBJFFAPOM5KNQCCDNM333L6RM2L4RO3LKYG",
+    "isStellarAsset": true,
+    "symbol": "yETH",
+    "name": "yETH:GDYQNEF2UWTK4L6HITMT53MZ6F5QWO3Q4UVE6SCGC4OMEQIZQQDERQFD",
     "decimals": 7
   },
   {

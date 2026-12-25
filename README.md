@@ -110,7 +110,7 @@ Not done, or not checked:
 - **Mainnet has no batch contract.** `batch-revoke` is deployed on Testnet only. On Mainnet Lapse reads allowances and builds one closing transaction per allowance, so closing six there takes six signatures. One such close has been run for real ([On Mainnet](#on-mainnet)); closing several in a row on Mainnet has not.
 - **Only two wallet extensions were tried by hand.** Wallet signing goes through Stellar Wallets Kit. On December 16 the whole flow was clicked through on the live site with the xBull extension: six allowances opened and then closed, one signature each (table below). LOBSTR was tried the same day: it connects and signs, but it signs for Mainnet whatever network is asked for (Stellar Wallets Kit's LOBSTR module says the same), so Testnet refused the transaction; Lapse now checks which network a signature is for before sending and says so. On December 23 LOBSTR signed the Mainnet close below. Albedo, Varial, Rabet and Hana have not been tried by hand. The demo video's wallet step was recorded earlier with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The same close was also run from the command line with a Stellar CLI key (table below).
 - **No users yet**, and no security audit of the three contracts.
-- **Most spenders have no name.** 39 of the 48 spender contracts are not in the public directory, the largest one included, so those rows show an address only.
+- **Most spenders have no name.** 72 of the 82 spenders in the registry are not in the public directory, the largest one included, so those rows show an address only.
 - **The reader has a blind spot**, described under "How it finds allowances without an indexer".
 
 ## On Testnet
@@ -271,7 +271,9 @@ The RPC keeps events for about seven days, but an allowance can stay open for mo
 
 So an allowance granted months ago is found as long as its spender has been seen once by anyone. What Lapse cannot find is an allowance to a spender that never appears in the registry or in the account's own recent events.
 
-The name beside a spender is not Lapse's own judgment. `lapse names` asks [StellarExpert's public directory](https://stellar.expert/directory) about every spender in the registry and saves the answers to [`packages/core/data/names.mainnet.json`](packages/core/data/names.mainnet.json) with the time they were read, so listing an account makes no extra request. On December 23, 2026 the directory named 9 of the 48. A name says who an address is listed as, not that it is safe, and the page says so. The directory covers Mainnet, so Testnet rows show addresses only.
+The Mainnet registry was last updated on December 25, 2026: 122 pairs, 82 spenders. It was built from two scans, of December 8 to 15 and December 18 to 25. The RPC had already dropped the three days between them, so a spender approved only in those days is missing from it.
+
+The name beside a spender is not Lapse's own judgment. `lapse names` asks [StellarExpert's public directory](https://stellar.expert/directory) about every spender in the registry and saves the answers to [`packages/core/data/names.mainnet.json`](packages/core/data/names.mainnet.json) with the time they were read, so listing an account makes no extra request. The directory named 9 of the first 48 on December 23, 2026 and 1 of the 34 added on December 25. A name says who an address is listed as, not that it is safe, and the page says so. The directory covers Mainnet, so Testnet rows show addresses only.
 
 ## How to run
 
