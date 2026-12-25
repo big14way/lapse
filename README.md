@@ -1,8 +1,12 @@
 # Lapse
 
-Lapse shows anyone who has swapped, lent or bridged from their own Stellar account every app that can still spend their tokens, for how much and until which ledger, and switches them all off with one signature.
+Lapse shows anyone with a Stellar account which apps can still spend their tokens, how much and until when, and lets them switch those permissions off.
 
-When you swap on a Stellar DEX, lend to a pool or bridge with Circle CCTP, the app often asks for an allowance: permission to spend one of your tokens. It stays open until the expiry ledger the app chose, and there is not yet one place to see them all. Lapse reads an account's open allowances from the ledger, on Mainnet and Testnet, and closes the ones you choose: all of them with one signature on Testnet, one transaction each on Mainnet, where the batch contract is not deployed.
+An app you used once may still be able to take tokens from your account. When you swap on a Stellar DEX, lend to a pool or bridge with Circle CCTP, the app often asks for an allowance: permission to spend one of your tokens. It stays open until a date the app chose, whether or not you come back, and I found no other tool on Stellar that shows you.
+
+**How much is exposed:** on December 25, 2026, spenders could take 2,011,075 USDC from 5,948 Mainnet accounts. Half of those accounts had less than $5 in reach, but 1,400 had $100 or more and 537 had $1,000 or more. Nearly all of it (98%) is open to one contract with no published name. No theft this way is known on Stellar. [Count it yourself](#what-is-open-on-mainnet-today).
+
+Lapse reads the list from the ledger, on Mainnet and Testnet, and closes the ones you choose: one transaction each on Mainnet, or up to 50 with one signature on Testnet, where the batch contract is deployed.
 
 **Watch the 3-minute demo: [youtu.be/BxYhw9ErvvQ](https://youtu.be/BxYhw9ErvvQ)**
 
@@ -24,7 +28,7 @@ The four scored questions, in the organisers' words, and where to look for about
 | --- | --- |
 | Working product: "Does it build, run and do what your README says?" | Steps 1 to 3 of [Try it in a minute](#try-it-in-a-minute) on the live site. The ten transactions under [On Testnet](#on-testnet) and the two under [On Mainnet](#on-mainnet). `pnpm test` (49 tests) and `cargo test` (20 tests) from a clone. |
 | Innovation: "Is this new for Stellar, or a real twist on a known idea?" | I found no tool on Stellar that lists or closes allowances ([Why it is needed](#why-it-is-needed)). Fifty are closed with one signature by a contract with no admin and no storage ([Why a contract](#why-a-contract)). The same list and button work for an account that signs with ML-DSA-65, new in Protocol 30 ([Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures)). |
-| Market fit: "Who is it for, and would they actually use it?" | [What is open on Mainnet today](#what-is-open-on-mainnet-today): 8,358 open allowances counted from the ledger, and which apps hold them. [Why it is needed](#why-it-is-needed) says what is not shown yet: Lapse has no users. |
+| Market fit: "Who is it for, and would they actually use it?" | [What is open on Mainnet today](#what-is-open-on-mainnet-today): 2,011,075 USDC in reach of spenders across 5,948 accounts, 1,400 of them with $100 or more, and which apps hold the permissions. [Why it is needed](#why-it-is-needed) says what is not shown yet: Lapse has no users. |
 | Code quality: "Would another developer trust it and build on it?" | [`packages/core`](packages/core) is a library and a command-line tool with its own tests. CI runs on every push. The limits were measured and are in [Why a contract](#why-a-contract). |
 
 ## Try it in a minute
@@ -56,6 +60,23 @@ From the census in [`CENSUS.md`](CENSUS.md), run on 2026-12-15 over the 7 days o
 - **8,358 allowances are open right now**, checked one by one against ledger state, across 8,333 owners.
 - **2,029,348 USDC is within a spender's reach**: for each owner, the balance or the allowance, whichever is smaller. 6,118 owners hold USDC that a spender could take today.
 - 39 open allowances have no limit at all.
+
+The same week's approvals, read again on 2026-12-25 to see what each account has in reach:
+
+| | |
+| --- | ---: |
+| Accounts with USDC a spender could take | 5,948 |
+| USDC in reach | 2,011,075 |
+| Median account | 4.96 |
+| Accounts with 100 USDC or more in reach | 1,400 |
+| Accounts with 1,000 USDC or more in reach | 537 |
+
+Almost every owner (8,270 of 8,279) has one open allowance, so for most people the use of Lapse is finding out that it is there. To count it again, after `pnpm install && pnpm build` (about 40 seconds; balances move, so the figures will too):
+
+```sh
+gunzip -k packages/core/data/approvals.mainnet.jsonl.gz
+node scripts/exposure.mjs packages/core/data/approvals.mainnet.jsonl
+```
 
 Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 153 allowances, 39 of them unlimited. The census also read the code interface of every spender. 11 of the 45 spender contracts have a function that replaces their own code, and those 11 hold **8,312 of the 8,358 open allowances**. An allowance is given to an address, not to the code that runs there today, so these are permissions to whatever those contracts become. Lapse marks them.
 
