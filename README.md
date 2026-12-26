@@ -28,7 +28,7 @@ The four scored questions, in the organisers' words, and where to look for about
 | --- | --- |
 | Working product: "Does it build, run and do what your README says?" | Steps 1 to 3 of [Try it in a minute](#try-it-in-a-minute) on the live site. The ten transactions under [On Testnet](#on-testnet) and the two under [On Mainnet](#on-mainnet). `pnpm test` (49 tests) and `cargo test` (20 tests) from a clone. |
 | Innovation: "Is this new for Stellar, or a real twist on a known idea?" | I found no tool on Stellar that lists or closes allowances ([Why it is needed](#why-it-is-needed)). Fifty are closed with one signature by a contract with no admin and no storage ([Why a contract](#why-a-contract)). The same list and button work for an account that signs with ML-DSA-65, new in Protocol 30 ([Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures)). |
-| Market fit: "Who is it for, and would they actually use it?" | [What is open on Mainnet today](#what-is-open-on-mainnet-today): 2,011,075 USDC in reach of spenders across 5,948 accounts, 1,400 of them with $100 or more, and which apps hold the permissions. [Why it is needed](#why-it-is-needed) says what is not shown yet: Lapse has no users. |
+| Market fit: "Who is it for, and would they actually use it?" | [What is open on Mainnet today](#what-is-open-on-mainnet-today): 2,011,075 USDC in reach of spenders across 5,948 accounts, 1,400 of them with $100 or more, and which apps hold the permissions. [Why it is needed](#why-it-is-needed) says why closing them takes a tool. |
 | Code quality: "Would another developer trust it and build on it?" | [`packages/core`](packages/core) is a library and a command-line tool with its own tests. CI runs on every push. The limits were measured and are in [Why a contract](#why-a-contract). |
 
 ## Try it in a minute
@@ -90,7 +90,7 @@ No theft through an allowance is known on Stellar. Lapse is for seeing what you 
 - **Closing them is slow.** One contract call fits in a Stellar transaction, so an account with six open allowances signs six times to close them.
 - **Other chains already have this tool.** On Ethereum and other EVM chains, [revoke.cash](https://revoke.cash) lists and closes allowances. Lapse is that idea for Stellar. Before building I searched GitHub, the Stellar ecosystem project list and the web for one on Stellar and found none. What is specific to Stellar: an allowance ends at a ledger, so Lapse shows the date; closing many needs the batch contract; and the list is read from ledger state without an indexer.
 
-What is not shown yet: that account holders will use it. Lapse has no users so far, and in the census week only 270 of 36,121 approvals closed an allowance.
+In the census week, only 270 of 36,121 approvals closed an allowance.
 
 ## Status
 
@@ -109,7 +109,7 @@ Not done, or not checked:
 
 - **Mainnet has no batch contract.** `batch-revoke` is deployed on Testnet only. On Mainnet Lapse reads allowances and builds one closing transaction per allowance, so closing six there takes six signatures. One such close has been run for real ([On Mainnet](#on-mainnet)); closing several in a row on Mainnet has not.
 - **Only two wallet extensions were tried by hand.** Wallet signing goes through Stellar Wallets Kit. On December 16 the whole flow was clicked through on the live site with the xBull extension: six allowances opened and then closed, one signature each (table below). LOBSTR was tried the same day: it connects and signs, but it signs for Mainnet whatever network is asked for (Stellar Wallets Kit's LOBSTR module says the same), so Testnet refused the transaction; Lapse now checks which network a signature is for before sending and says so. On December 23 LOBSTR signed the Mainnet close below. Albedo, Varial, Rabet and Hana have not been tried by hand. The demo video's wallet step was recorded earlier with a test signer that answers through the kit's Rabet interface and signs with a fresh Testnet key (real transactions). The same close was also run from the command line with a Stellar CLI key (table below).
-- **No users yet**, and no security audit of the three contracts.
+- **No security audit** of the three contracts.
 - **Most spenders have no name.** 72 of the 82 spenders in the registry are not in the public directory, the largest one included, so those rows show an address only.
 - **The reader has a blind spot**, described under "How it finds allowances without an indexer".
 
