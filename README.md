@@ -8,7 +8,7 @@ An app you used once may still be able to take tokens from your account. When yo
 
 Lapse reads the list from the ledger, on Mainnet and Testnet, and closes the ones you choose: one transaction each on Mainnet, or up to 50 with one signature on Testnet, where the batch contract is deployed.
 
-**Watch the 3-minute demo: [youtu.be/BxYhw9ErvvQ](https://youtu.be/BxYhw9ErvvQ)** (recorded on December 16, before I knew of the two tools under [What is different](#what-is-different))
+**Watch the 3-minute demo: [youtu.be/BxYhw9ErvvQ](https://youtu.be/BxYhw9ErvvQ)**
 
 **Try it: [lapsehq.vercel.app](https://lapsehq.vercel.app)**. Paste any address to see its open allowances; no wallet is needed to look. On [Testnet](https://lapsehq.vercel.app/app?network=testnet) the page opens six demo allowances and closes them with one signature, in under a minute with nothing installed.
 
