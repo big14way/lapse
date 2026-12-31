@@ -1,6 +1,6 @@
 {
   "source": "https://api.stellar.expert/explorer/directory",
-  "readAt": "2026-12-25T10:31:33.000Z",
+  "readAt": "2026-12-31T10:59:06.883Z",
   "names": [
     {
       "id": "CA5HX3D47PQZWC2E7VWXCKH4534P2NOJEOIXAWU47MI4QV2FQUYY3FLC",
@@ -43,6 +43,11 @@
       "domain": "aqua.network"
     },
     {
+      "id": "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS",
+      "name": "Blend Pool",
+      "domain": "blend.capital"
+    },
+    {
       "id": "CDEXKHTLZ24O7OIKNCUMA6I4KFINHOQQAHZ3RNYUH3THVKAFDLOGAXIS",
       "name": "AXIS DEX",
       "domain": "axis.markets"
@@ -51,6 +56,16 @@
       "id": "CDQMIKIHKA5UY3FQJ2UDTLNX3GOPD3GPNZWSPTOBVOHEUMQJQXOPC7Y3",
       "name": "BLNT/USDC Comet V1.1 Pool",
       "domain": "blnt.trade"
+    },
+    {
+      "id": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "name": "Centre",
+      "domain": "centre.io"
+    },
+    {
+      "id": "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "name": "Circle",
+      "domain": "circle.com"
     }
   ]
 }

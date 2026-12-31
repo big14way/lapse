@@ -77,6 +77,13 @@
     "decimals": 7
   },
   {
+    "id": "CBDSGEJI6O7FIBLF5ZFLRQ5VUHRVQUCMIE5RV5Z6N5Y7ME7FHND7MIKE",
+    "isStellarAsset": true,
+    "symbol": "SBRL",
+    "name": "SBRL:GCHCHABG57ZC6RMWQK34Q7XPMXDHMTD6G22T5HDXOOIRGOBCAKHS3VMC",
+    "decimals": 7
+  },
+  {
     "id": "CBEFW4IKKVB5KAX7QJAOHZUY77X5M6TRHE7ER6V75WESMAG7SSJBWP4R",
     "isStellarAsset": true,
     "symbol": "grBENJI",
