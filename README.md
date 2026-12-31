@@ -2,23 +2,28 @@
 
 Lapse shows anyone with a Stellar account which apps can still spend their tokens, how much and until when, and lets them switch those permissions off.
 
-An app you used once may still be able to take tokens from your account. When you swap on a Stellar DEX, lend to a pool or bridge with Circle CCTP, the app often asks for an allowance: permission to spend one of your tokens. It stays open until a date the app chose, whether or not you come back, and I found no other tool on Stellar that shows you.
+An app you used once may still be able to take tokens from your account. When you swap on a Stellar DEX, lend to a pool or bridge with Circle CCTP, the app often asks for an allowance: permission to spend one of your tokens. It stays open until a date the app chose, whether or not you come back.
 
 **How much is exposed:** on December 25, 2026, spenders could take 2,011,075 USDC from 5,948 Mainnet accounts. Half of those accounts had less than $5 in reach, but 1,400 had $100 or more and 537 had $1,000 or more. Nearly all of it (98%) is open to one contract with no published name. No theft this way is known on Stellar. [Count it yourself](#what-is-open-on-mainnet-today).
 
 Lapse reads the list from the ledger, on Mainnet and Testnet, and closes the ones you choose: one transaction each on Mainnet, or up to 50 with one signature on Testnet, where the batch contract is deployed.
 
-**Watch the 3-minute demo: [youtu.be/BxYhw9ErvvQ](https://youtu.be/BxYhw9ErvvQ)**
+**Watch the 3-minute demo: [youtu.be/BxYhw9ErvvQ](https://youtu.be/BxYhw9ErvvQ)** (recorded on December 16, before I knew of the two tools under [What is different](#what-is-different))
 
 **Try it: [lapsehq.vercel.app](https://lapsehq.vercel.app)**. Paste any address to see its open allowances; no wallet is needed to look. On [Testnet](https://lapsehq.vercel.app/app?network=testnet) the page opens six demo allowances and closes them with one signature, in under a minute with nothing installed.
 
 **Proof:** one allowance closed on Mainnet from the live site with the LOBSTR wallet ([`b7dc215d…8e9f`](https://stellar.expert/explorer/public/tx/b7dc215d69b931d54a258a77bf9fa5d0c1b7578ae6a681de99e52f561fd78e9f)), six closed on Testnet with one wallet signature ([`18f2a19b…33c1`](https://stellar.expert/explorer/testnet/tx/18f2a19b489d52ba74c3b721aa1d91d7d8b41691858361769f6f4c2d3b8233c1)), fifty closed in one transaction ([`deb00e40…a771`](https://stellar.expert/explorer/testnet/tx/deb00e4030d2a40c1b8472bfe5a5ae2039ff475822e3889dbdc21f5697fea771)), and a count of the 8,358 allowances open on Mainnet that you can run again ([`CENSUS.md`](CENSUS.md)).
 
-Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14 to 29, 2026).
+Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14, 2026 to January 1, 2027).
 
 ## What is different
 
-Other chains have [revoke.cash](https://revoke.cash) for this, and I found no tool on Stellar that lists or closes allowances. Lapse reads them from ledger state with no indexer, shows the date each one ends and the app behind the spender where one is published, and on Testnet closes up to 50 in one transaction through a contract with no admin and no storage. It does the same for a contract account that signs with ML-DSA-65, the post-quantum signature Stellar added this year.
+Other chains have [revoke.cash](https://revoke.cash) for this. On Stellar, two account-closing tools already have a page that lists an account's allowances and revokes them one transaction at a time. I did not know of them when I built Lapse; I found them on December 31 through Stellar Scout, the ecosystem search behind Stellar Raven. What Lapse adds:
+
+- **One signature for many.** On Testnet a contract with no admin and no storage closes up to 50 allowances in one transaction. In those tools each allowance is its own transaction and its own wallet prompt.
+- **Post-quantum accounts.** The same list and button work for a contract account that signs with ML-DSA-65, the post-quantum signature Stellar added this year.
+- **A count of the whole network.** How many allowances are open on Mainnet, how much is in reach, which apps hold them, and which of those can replace their own code.
+- **No hosted index.** Those tools use a hosted history service to find older approvals. Lapse reads ledger state through the public RPC, at the cost of the blind spot described under [How it finds allowances without an indexer](#how-it-finds-allowances-without-an-indexer).
 
 ## For judges
 
@@ -27,7 +32,7 @@ The four scored questions, in the organisers' words, and where to look for about
 | Scored | Where to look |
 | --- | --- |
 | Working product: "Does it build, run and do what your README says?" | Steps 1 to 3 of [Try it in a minute](#try-it-in-a-minute) on the live site. The ten transactions under [On Testnet](#on-testnet) and the two under [On Mainnet](#on-mainnet). `pnpm test` (49 tests) and `cargo test` (20 tests) from a clone. |
-| Innovation: "Is this new for Stellar, or a real twist on a known idea?" | I found no tool on Stellar that lists or closes allowances ([Why it is needed](#why-it-is-needed)). Fifty are closed with one signature by a contract with no admin and no storage ([Why a contract](#why-a-contract)). The same list and button work for an account that signs with ML-DSA-65, new in Protocol 30 ([Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures)). |
+| Innovation: "Is this new for Stellar, or a real twist on a known idea?" | A twist on a known idea: revoke.cash does this on other chains, and two account-closing tools on Stellar list allowances and revoke them one at a time ([What is different](#what-is-different)). New here: fifty are closed with one signature by a contract with no admin and no storage ([Why a contract](#why-a-contract)). The same list and button work for an account that signs with ML-DSA-65, new in Protocol 30 ([Contract accounts and post-quantum signatures](#contract-accounts-and-post-quantum-signatures)). And what is open across Mainnet has been counted ([What is open on Mainnet today](#what-is-open-on-mainnet-today)). |
 | Market fit: "Who is it for, and would they actually use it?" | [What is open on Mainnet today](#what-is-open-on-mainnet-today): 2,011,075 USDC in reach of spenders across 5,948 accounts, 1,400 of them with $100 or more, and which apps hold the permissions. [Why it is needed](#why-it-is-needed) says why closing them takes a tool. |
 | Code quality: "Would another developer trust it and build on it?" | [`packages/core`](packages/core) is a library and a command-line tool with its own tests. CI runs on every push. The limits were measured and are in [Why a contract](#why-a-contract). |
 
@@ -71,14 +76,14 @@ The same week's approvals, read again on 2026-12-25 to see what each account has
 | Accounts with 100 USDC or more in reach | 1,400 |
 | Accounts with 1,000 USDC or more in reach | 537 |
 
-Almost every owner (8,270 of 8,279) has one open allowance, so for most people the use of Lapse is finding out that it is there. To count it again, after `pnpm install && pnpm build` (about 40 seconds; balances move, so the figures will too):
+On December 25 almost every owner (8,270 of 8,279) had one open allowance, so for most people the use of Lapse is finding out that it is there. To count it again, after `pnpm install && pnpm build` (about 40 seconds; balances move, so the figures will too):
 
 ```sh
 gunzip -k packages/core/data/approvals.mainnet.jsonl.gz
 node scripts/exposure.mjs packages/core/data/approvals.mainnet.jsonl
 ```
 
-Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 153 allowances, 39 of them unlimited. The census also read the code interface of every spender. 11 of the 45 spender contracts have a function that replaces their own code, and those 11 hold **8,312 of the 8,358 open allowances**. An allowance is given to an address, not to the code that runs there today, so these are permissions to whatever those contracts become. Lapse marks them.
+Read those totals with one thing in mind: 8,205 of the 8,333 owners approved the same contract, each for the same amount and the same 30 days. It is one large application and a long tail of 30 other spenders holding 153 allowances, 39 of them unlimited. The census also read the code interface of every spender that is a contract: 45 of the 48, the other 3 being ordinary accounts. 11 of those 45 contracts have a function that replaces their own code, and those 11 hold **8,312 of the 8,358 open allowances**. An allowance is given to an address, not to the code that runs there today, so these are permissions to whatever those contracts become. Lapse marks them.
 
 Who the spenders are: StellarExpert's public directory has a name for 9 of the 48, and Lapse shows it beside the address. Among them are Circle CCTP (296 accounts approved it in the census week, 68 of those allowances were still open), AXIS DEX (8 open), SoroSwap Router and six BLNT and Comet pools. CCTP and AXIS both reached Stellar this year, and one of the open allowances is on USDT0. Together the named spenders hold 87 of the 8,358 open allowances. The largest spender, the one with 8,205, has no published name.
 
@@ -88,10 +93,9 @@ No theft through an allowance is known on Stellar. Lapse is for seeing what you 
 
 - **The wallet team already has the first half on its list.** Varial, the Stellar Development Foundation's wallet ([called Freighter until this year](https://stellar.org/blog/foundation-news/freighter-is-now-varial)), has an open issue to show what a transaction exposes, allowance grants included, on its review screen ([stellar/freighter#2975](https://github.com/stellar/freighter/issues/2975), open since August 2026). That covers the moment of signing. Lapse covers what comes after: the list of what is still open, and closing it. I posted Lapse on that issue as a reference a wallet could build its own list from; there is no reply yet.
 - **Closing them is slow.** One contract call fits in a Stellar transaction, so an account with six open allowances signs six times to close them.
-- **Other chains already have this tool.** On Ethereum and other EVM chains, [revoke.cash](https://revoke.cash) lists and closes allowances. Lapse is that idea for Stellar. Before building I searched GitHub, the Stellar ecosystem project list and the web for one on Stellar and found none. What is specific to Stellar: an allowance ends at a ledger, so Lapse shows the date; closing many needs the batch contract; and the list is read from ledger state without an indexer.
+- **The idea is proven elsewhere.** On Ethereum and other EVM chains, [revoke.cash](https://revoke.cash) lists and closes allowances, and on Stellar two account-closing tools have an allowance page of their own ([What is different](#what-is-different)). What is specific to Stellar: an allowance ends at a ledger, so Lapse shows the date; closing many with one signature needs the batch contract; and the list is read from ledger state without an indexer.
+- **Few people close them today.** In the census week, only 270 of 36,121 approvals closed an allowance.
 - **Someone other than me has used it.** On December 30, 2026 an X user, Col-Gate, checked their own Mainnet account on the live site and posted the result: no open allowance, after Lapse asked about 2,140 token and spender pairs ([their post](https://x.com/Col_Gate_ML/status/2138338454975176772), shared with their permission). It is one person and one account.
-
-In the census week, only 270 of 36,121 approvals closed an allowance.
 
 ## Status
 
@@ -274,6 +278,8 @@ So an allowance granted months ago is found as long as its spender has been seen
 
 The Mainnet registry was last updated on December 25, 2026: 122 pairs, 82 spenders. It was built from two scans, of December 8 to 15 and December 18 to 25. The RPC had already dropped the three days between them, so a spender approved only in those days is missing from it.
 
+A lookup asks about more pairs than the registry lists. Where a token is a Stellar Asset Contract, a check is one cheap ledger read, so Lapse checks every registry spender on every such token: 26 tokens and 82 spenders on Mainnet. Where a token was deployed from Wasm, each check is a simulated call, so only the 8 pairs seen together are checked. That makes 2,140 pairs for one Mainnet address.
+
 The name beside a spender is not Lapse's own judgment. `lapse names` asks [StellarExpert's public directory](https://stellar.expert/directory) about every spender in the registry and saves the answers to [`packages/core/data/names.mainnet.json`](packages/core/data/names.mainnet.json) with the time they were read, so listing an account makes no extra request. The directory named 9 of the first 48 on December 23, 2026 and 1 of the 34 added on December 25. A name says who an address is listed as, not that it is safe, and the page says so. The directory covers Mainnet, so Testnet rows show addresses only.
 
 ## How to run
@@ -370,7 +376,7 @@ The requirements are quoted from the hackathon's [Details](https://dorahacks.io/
 
 ## Work done before the hackathon
 
-No code in this repository was written before the submission period opened on December 14, 2026. Before that date I chose the idea and, on December 11, ran a one-off script that sampled `approve` events on Mainnet to check that open allowances are common enough to matter. I also searched for an existing tool that lists or closes allowances on Stellar. That script and its output are not in this repository. Every number this README quotes comes from the census command in this repository, run during the hackathon. The December 11 sample turned out to be skewed by a single trading bot, and none of its figures are used.
+No code in this repository was written before the submission period opened on December 14, 2026. Before that date I chose the idea and, on December 11, ran a one-off script that sampled `approve` events on Mainnet to check that open allowances are common enough to matter. I also searched GitHub, the Stellar ecosystem project list and the web for an existing tool that lists or closes allowances on Stellar and found none. That search missed two account-closing tools that have an allowance page; I found them on December 31 ([What is different](#what-is-different)). The December 11 script and its output are not in this repository. Every number this README quotes comes from the census command in this repository, run during the hackathon. The December 11 sample turned out to be skewed by a single trading bot, and none of its figures are used.
 
 ## Credits
 
